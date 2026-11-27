@@ -1,0 +1,63 @@
+{
+  "baseline": "first-green",
+  "generated_by": "tests/perf/test_m4_net_perf.py scenario, records generated with fixed shape",
+  "env": {
+    "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+    "machine": "AMD64",
+    "ram_bytes": 17008033792,
+    "os": "Windows 11",
+    "python": "3.12.10",
+    "seed": "none (deterministic byte patterns)"
+  },
+  "p_ids": {
+    "P-400": {
+      "status": "Deferred(ADR 0065, M8)"
+    },
+    "P-401": {
+      "status": "Deferred(ADR 0065, M8)"
+    },
+    "P-402": {
+      "status": "Deferred(ADR 0065, M8)"
+    },
+    "P-403": {
+      "status": "Deferred(ADR 0065, M8)"
+    },
+    "P-404": {
+      "status": "Deferred(ADR 0065, M8)"
+    },
+    "P-405": {
+      "status": "Deferred(ADR 0065, M8)"
+    },
+    "P-406": {
+      "status": "Deferred(ADR 0065, M8)"
+    },
+    "P-407": {
+      "status": "Deferred(ADR 0065, M8)"
+    },
+    "P-408": {
+      "status": "Deferred(ADR 0065, M8)"
+    },
+    "P-409": {
+      "status": "Deferred(ADR 0065, M8)"
+    },
+    "P-410": {
+      "oracle": "inline_bytes",
+      "records": 2000,
+      "body_bytes": 2097152,
+      "budget": 4194304,
+      "inline_bytes": 4194304,
+      "spilled": 1998,
+      "body_truncated": 0,
+      "ring_size": 2000
+    },
+    "P-411": {
+      "oracle": "file_bytes",
+      "records": 12,
+      "disk_bytes_max": 4096,
+      "file_bytes": 3888,
+      "lines": 6,
+      "disk_bytes": 3888,
+      "disk_truncated": true
+    }
+  }
+}

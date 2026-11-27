@@ -1,0 +1,3 @@
+PASS  FOCUS    evidence-block                     evidence honest: green=105 skipped=34 registered=139
+SUMMARY pass=1 fail=0 skip=0 total=1
+  FOCUS: pass=1 fail=0 skip=0

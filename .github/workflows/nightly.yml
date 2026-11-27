@@ -1,0 +1,36 @@
+name: nightly
+
+# A27/ADR 0071: the PR job runs the pr profile (whole tests/unit, bounded budget);
+# this scheduled job runs the full nightly profile (unit + integration + contract +
+# security) with 10 separate processes. Read-only permissions, no secrets.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  flaky-nightly:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      PAGEHAND_FLAKY_PROFILE: nightly
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev]"
+      # Same command as the local gate; the profile env selects the nightly suite.
+      - run: python -m scripts.prime_check --only flaky-detector
+      # Optional forensic artifact: the measured matrix is what names the flake.
+      - name: upload flaky report
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: flaky-nightly
+          path: reports/flaky-nightly.json
+          if-no-files-found: ignore

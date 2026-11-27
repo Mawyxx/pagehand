@@ -1,0 +1,153 @@
+PASS  FOCUS    stack-detect                       Python 3.12.10
+PASS  FOCUS    config-valid                       config defaults valid; checker_maturity=full
+PASS  FOCUS    ci-parity                          ci.yml parsed; jobs=1; local parity=5 commands
+PASS  FOCUS    lint                               All checks passed!
+PASS  FOCUS    typecheck                          Success: no issues found in 279 source files
+FAIL  FOCUS    format-check                       Would reformat: tests\contract\test_m4_toolset.py
+Would reformat: tests\unit\test_m4_net_ingest.py
+2 files would be reformatted, 458 files already formatted
+PASS  FOCUS    import-graph-gate                  b\site-packages\pytest_asyncio\plugin.py:217: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop s
+PASS  FOCUS    port-surface-gate                  ports=6 fakes=5
+PASS  FOCUS    package-cohesion-gate              feature slices present; no utils.py
+PASS  FOCUS    test-taxonomy-gate                 families=14
+PASS  FOCUS    intent-lock-gate                   47 ACs with kinds; M3 mapped tests assert oracle tokens; ARCH-M4 16 ACs traced to real tests
+PASS  FOCUS    tdd-lock-gate                      locks 256+60+85+142 complete; M2/M3/M4 hashes recorded
+PASS  FOCUS    test-quality-gate                  no empty/skipped tests
+PASS  FOCUS    regression-lock                    TDD-LOCK unchanged
+PASS  FOCUS    pytest-unit                        b\site-packages\pytest_asyncio\plugin.py:217: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop s
+SKIP  FOCUS    gitleaks-history                   N/A(no gitleaks binary, sunset M8)
+PASS  FOCUS    no-secrets                         no secret literals
+PASS  FOCUS    dependency-audit                   WARNING:pip_audit._cli:--no-deps is supported, but users are encouraged to fully hash their pinned dependencies
+WARNING:pip_audit._cli:Consider using a tool lik
+PASS  FOCUS    no-debug-bypass                    no debug bypass
+SKIP  FOCUS    zta-matrix-gate                    N/A(no HTTP/auth surface)
+PASS  FOCUS    trust-pipeline-gate                AST: schema-first boundary; validator call sites=19; authz N/A(single-tenant)
+SKIP  FOCUS    idor-ownership-gate                N/A(no multi-tenant)
+PASS  FOCUS    mass-assign-gate                   form fields whitelisted; unknown fields rejected
+PASS  FOCUS    path-escape-gate                   artifact + profile-home + bundle + network body/export jails; ../ rejection tests present
+PASS  FOCUS    coverage-critical-100              critical files=97 at 100%
+SKIP  FOCUS    coverage-diff-100                  N/A(no git diff baseline)
+PASS  FOCUS    migration-path-only                migrations=3; DDL only in SQL; test present
+PASS  FOCUS    param-bounds-gate                  bounds validated at service boundary (snapshot/wait/network filters+page+body)
+PASS  FOCUS    atomicity-gate                     plan fully validated before dispatch; claim/release/commit owner present
+PASS  CORE     dead-code-gate                     no dead branches
+PASS  CORE     file-size-guard                    files <= 300 lines
+PASS  CORE     cyclomatic-gate                    cyclomatic <= 15
+PASS  CORE     import-boundaries                  adapters do not import app/interfaces
+PASS  CORE     deterministic-runtime              domain deterministic
+PASS  CORE     anti-null-gate                     no public None returns in domain/application
+PASS  CORE     anemic-mutation-gate               no module-level anemic status assignment
+PASS  CORE     di-purity                          application depends on ports only
+PASS  CORE     composition-root-gate              adapters constructed only in composition
+PASS  CORE     no-string-sql                      parameterized SQL only
+PASS  CORE     no-ddl-in-app                      no DDL in app
+PASS  CORE     static-security                    All checks passed!
+PASS  CORE     pii-log-scan                       no PII in logs
+PASS  CORE     session-token-gate                 AST: opaque session id owner; no token/cookie field
+PASS  CORE     ci-harden-gate                     least-privilege workflow
+SKIP  CORE     security-headers-gate              N/A(stdio MCP, no HTTP)
+SKIP  CORE     cors-csrf-gate                     N/A(no browser-facing service)
+PASS  CORE     live-surface-gate                  AST: outbound ports=25 constructed+called; inbound=0 called
+PASS  CORE     no-swallow-gate                    no swallowed errors or cancellation
+PASS  CORE     checker-integrity-gate             checker AST clean; gates=106 runners=105
+PASS  CORE     ignored-test-gate                  no ignored tests
+PASS  CORE     err-variant-gate                   produced codes=92 ownership-mapped=36
+PASS  CORE     pytest-integration                 b\site-packages\pytest_asyncio\plugin.py:217: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop s
+PASS  CORE     pytest-contract                    b\site-packages\pytest_asyncio\plugin.py:217: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop s
+PASS  CORE     test-matrix-gate                   M2 matrix: 214 tests -> 60 entries; M3 matrix green
+PASS  CORE     boundary-value-gate                boundary cases=81
+PASS  CORE     negative-path-gate                 invalid cases=32
+SKIP  CORE     route-matrix-gate                  N/A(no HTTP routes)
+PASS  CORE     fsm-transition-gate                task+job+session edges covered; tdd transitions=16
+PASS  CORE     coverage-rest-90                   rts\storage.py                             6      0      0      0   100%
+src\pagehand\ports\streams.py                             6      0      0      0   100%
+PASS  CORE     coverage-ratchet                   coverage ratchet: 96.59 >= 95.87 (JSON precision)
+PASS  CORE     no-pragma-no-cover                 no pragma: no cover
+PASS  CORE     schema-drift                       schema drift clean; user_version=3; tables=5
+PASS  CORE     api-contract-drift                 tool contract=23
+PASS  CORE     snapshot-contract                  contract snapshots=8
+SKIP  CORE     docker-security                    N/A(no Docker)
+SKIP  CORE     compose-security                   N/A(no compose)
+SKIP  CORE     prod-config                        N/A(no prod config)
+PASS  CORE     health-gate                        {'toolset': 'core', 'engine': 'chromium', 'sessions': [], 'degraded': False}
+PASS  CORE     prod-guard-gate                    central dangerous-flag owner + prod/staging refusal at config and key backends
+PASS  EXTENDED immutability-gate                  domain DTOs frozen
+PASS  EXTENDED context-leak-gate                  no module-level mutable state
+PASS  EXTENDED idempotency-matrix-gate            keyed hash + status; dispatch digest only; replay proven
+PASS  EXTENDED error-context-gate                 error context present
+PASS  EXTENDED no-transport-in-domain             no transport in domain
+PASS  EXTENDED di-graph-gate                      all ports wired
+PASS  EXTENDED port-test-double-gate              ports=6 fakes=5
+PASS  EXTENDED dto-boundary-gate                  domain DTO boundary clean
+SKIP  EXTENDED inbound-port-gate                  N/A(one inbound MCP)
+SKIP  EXTENDED plugin-boundary-gate               N/A(no plugins)
+PASS  EXTENDED event-contract-gate                event/response contract present
+PASS  EXTENDED handler-purity-gate                handlers call app only
+PASS  EXTENDED anti-fork-gate                     single owners
+PASS  EXTENDED behavior-ssot-gate                 AST: owners unique; clone fingerprints=0 unresolved
+PASS  EXTENDED sbom                               sbom bytes=10104
+PASS  EXTENDED injection-fuzz                     values flow as data; fuzz matrix present
+PASS  EXTENDED ssrf-gate                          nav allowlist + redirect DNS/allowlist at add and apply time
+PASS  EXTENDED channel-secret-gate                no secrets in CI
+SKIP  EXTENDED iac-scan-gate                      N/A(no IaC)
+SKIP  EXTENDED e2e-ui                             N/A(no UI)
+PASS  EXTENDED flaky-detector                     unit suite stable twice
+PASS  EXTENDED exclude-honesty-gate               no greenfield coverage exclusions; omit entries=0
+SKIP  EXTENDED ffi-safety-gate                    N/A(no FFI)
+SKIP  EXTENDED blast-radius-gate                  N/A(no git baseline)
+PASS  EXTENDED pytest-property                    b\site-packages\pytest_asyncio\plugin.py:217: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop s
+PASS  EXTENDED e2e-only-anti-pattern              unit tests=111
+PASS  EXTENDED scenario-matrix-gate               scenarios=6
+PASS  EXTENDED concurrency-gate                   profile + task + act one-writer oracles
+PASS  EXTENDED crash-recovery-gate                release + janitor TTL + resume oracle
+PASS  EXTENDED ttl-gate                           profile auto-purge off; lease TTL expires via FakeClock
+PASS  EXTENDED secret-validation-gate             secret redaction present
+PASS  EXTENDED crypto-params-gate                 AES-256-GCM + scrypt(N=2^14) + HKDF; tamper and no-backend oracles
+PASS  EXTENDED perf-budget-gate                   perf tests green; locks=2 ids mapped=30 (test or explicit deferral)
+SKIP  EXTENDED query-hygiene-gate                 N/A(no SQL)
+PASS  EXTENDED pagination-gate                    max pages/items + dedupe + stop reasons + action owner
+PASS  EXTENDED cache-policy-gate                  TTL + LRU + revision key + single-flight + artifact overflow
+PASS  EXTENDED resource-bounds-gate               resource bounds present
+PASS  EXTENDED tx-isolation-gate                  state write in one transaction; one writer; pinned action blocks force
+SKIP  EXTENDED lock-order-gate                    N/A(no DB)
+SKIP  EXTENDED backfill-gate                      N/A(no DB)
+PASS  EXTENDED api-hygiene-gate                   tool hygiene present
+PASS  EXTENDED rate-limit-gate                    429 reads only, write never retried, robots/proxy/per-origin wired
+SKIP  EXTENDED metrics-cardinality-gate           N/A(no metrics surface, sunset M5)
+SKIP  EXTENDED log-sampling-gate                  N/A(no log sink, sunset M5)
+PASS  EXTENDED retry-policy-gate                  reads retry inside one budget; write 429 never re-dispatched
+SKIP  EXTENDED breaker-config-gate                N/A(no breaker)
+SKIP  EXTENDED error-budget-gate                  N/A(no SLO)
+PASS  EXTENDED async-safety-gate                  tasks referenced; cancellation re-raised
+SKIP  EXTENDED webhook-signature-gate             N/A(no webhooks)
+PASS  EXTENDED upload-safety-gate                 upload root jail + extension/size allowlist + negative tests
+SKIP  EXTENDED notification-safety-gate           N/A(no notifications)
+PASS  EXTENDED pii-inventory-gate                 PII inventory present for page/artifact/secret/state classes
+PASS  EXTENDED retention-gate                     retention window + explicit delete + behavioral purge probe
+SKIP  EXTENDED load-test-gate                     N/A(no load harness, sunset M8)
+SKIP  EXTENDED graphql-hygiene-gate               N/A(no GraphQL)
+PASS  EXTENDED websocket-lifecycle-gate           AST-verified bridge calls (open→stream_open, frame→stream_frame, close→stream_close, drop_listener cleanup, closed guard); ingest rejects closed/foreign streams
+SKIP  EXTENDED search-hygiene-gate                N/A(no search)
+SKIP  EXTENDED i18n-gate                          N/A(no i18n)
+SKIP  EXTENDED pci-gate                           N/A(no payment)
+SKIP  EXTENDED tls-min-version                    N/A(no TLS server)
+SKIP  EXTENDED clang-tidy/cppcheck/clippy-deny    N/A(no native)
+SKIP  EXTENDED cert-forbidden-gate                N/A(no certificate surface)
+PASS  EXTENDED dep-isolation-gate                 adapters do not import app/interfaces
+PASS  EXTENDED spec-parity-gate                   core=16/16 state=19/19 network=23/23 groups=8 openapi=23 full=30 UNMET(AC-043, INVESTIGATE)
+PASS  EXTENDED reasoning-gate                     reasoning 2026-11-14-M4-FINAL-TRANSPORT-ROUTE.md: 8 sections + concrete VERIFY
+PASS  EXTENDED adversarial-gate                   adversarial 2026-11-14-M4-FINAL-TRANSPORT-ROUTE.md: 8 questions + existing test/gate references
+PASS  EXTENDED decision-log-gate                  adrs=66: 6 fields + >=2 options with dispositions
+SKIP  EXTENDED mutation-critical                  N/A(no mutation tool, sunset M8)
+PASS  FOCUS    standards-map-gate                 standards bidirectional: claims=28 gates=25
+PASS  FOCUS    evidence-block                     evidence honest: green=105 skipped=34 registered=139
+SUMMARY pass=104 fail=1 skip=34 total=139
+  FOCUS: pass=26 fail=1 skip=4
+  CORE-40: pass=34 fail=0 skip=6
+  EXTENDED: pass=44 fail=0 skip=24
+EXIT=1

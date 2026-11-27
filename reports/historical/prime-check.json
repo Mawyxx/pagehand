@@ -1,0 +1,860 @@
+{
+  "summary": {
+    "pass": 99,
+    "fail": 0,
+    "skip": 40
+  },
+  "tiers": {
+    "FOCUS": {
+      "pass": 26,
+      "fail": 0,
+      "skip": 5
+    },
+    "CORE": {
+      "pass": 33,
+      "fail": 0,
+      "skip": 7
+    },
+    "EXTENDED": {
+      "pass": 40,
+      "fail": 0,
+      "skip": 28
+    }
+  },
+  "gates": [
+    {
+      "id": "stack-detect",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "Python 3.12.10"
+    },
+    {
+      "id": "config-valid",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "config defaults valid; checker_maturity=full"
+    },
+    {
+      "id": "ci-parity",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "ci.yml parsed; jobs=1; local parity=5 commands"
+    },
+    {
+      "id": "lint",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "All checks passed!"
+    },
+    {
+      "id": "typecheck",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "Success: no issues found in 117 source files"
+    },
+    {
+      "id": "format-check",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "214 files already formatted"
+    },
+    {
+      "id": "import-graph-gate",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "b\\site-packages\\pytest_asyncio\\plugin.py:217: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\"\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))"
+    },
+    {
+      "id": "port-surface-gate",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "ports=4 fakes=4"
+    },
+    {
+      "id": "package-cohesion-gate",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "feature slices present; no utils.py"
+    },
+    {
+      "id": "test-taxonomy-gate",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "families=14"
+    },
+    {
+      "id": "intent-lock-gate",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "47 ACs with oracles"
+    },
+    {
+      "id": "tdd-lock-gate",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "locks 256+60 complete; M2 hash recorded"
+    },
+    {
+      "id": "test-quality-gate",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "no empty/skipped tests"
+    },
+    {
+      "id": "regression-lock",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "TDD-LOCK unchanged"
+    },
+    {
+      "id": "pytest-unit",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "b\\site-packages\\pytest_asyncio\\plugin.py:217: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\"\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))"
+    },
+    {
+      "id": "gitleaks-history",
+      "tier": "FOCUS",
+      "status": "SKIP",
+      "detail": "N/A(no gitleaks binary, sunset M8)"
+    },
+    {
+      "id": "no-secrets",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "no secret literals"
+    },
+    {
+      "id": "dependency-audit",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "WARNING:pip_audit._cli:--no-deps is supported, but users are encouraged to fully hash their pinned dependencies\nWARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes\nNo known vulnerabilities found"
+    },
+    {
+      "id": "no-debug-bypass",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "no debug bypass"
+    },
+    {
+      "id": "zta-matrix-gate",
+      "tier": "FOCUS",
+      "status": "SKIP",
+      "detail": "N/A(no HTTP/auth surface)"
+    },
+    {
+      "id": "trust-pipeline-gate",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "schema-first boundary; authz N/A(single-tenant)"
+    },
+    {
+      "id": "idor-ownership-gate",
+      "tier": "FOCUS",
+      "status": "SKIP",
+      "detail": "N/A(no multi-tenant)"
+    },
+    {
+      "id": "mass-assign-gate",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "form fields whitelisted; unknown fields rejected"
+    },
+    {
+      "id": "path-escape-gate",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "canonical root + leaf allowlist + ../ rejection test"
+    },
+    {
+      "id": "coverage-critical-100",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "         208      0    112      0   100%\nsrc\\pagehand\\domain\\safety.py                    46      0     22      0   100%\nsrc\\pagehand\\domain\\signature.py                 22      0      0      0   100%\nsrc\\pagehand\\domain\\task.py                     120      0     42      0   100%\nsrc\\pagehand\\interfaces\\mcp\\extract_tool.py      54      0     26      0   100%\nsrc\\pagehand\\interfaces\\mcp\\tools.py            169      0     26      0   100%\n-------------------------------------------------------------------------------\nTOTAL                                          3639      0   1078      0   100%"
+    },
+    {
+      "id": "coverage-diff-100",
+      "tier": "FOCUS",
+      "status": "SKIP",
+      "detail": "N/A(no git diff baseline)"
+    },
+    {
+      "id": "migration-path-only",
+      "tier": "FOCUS",
+      "status": "SKIP",
+      "detail": "N/A(no DB/migrations)"
+    },
+    {
+      "id": "param-bounds-gate",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "bounds validated at service boundary"
+    },
+    {
+      "id": "atomicity-gate",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "plan fully validated before dispatch; claim/release/commit owner present"
+    },
+    {
+      "id": "dead-code-gate",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "no dead branches"
+    },
+    {
+      "id": "file-size-guard",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "files <= 300 lines"
+    },
+    {
+      "id": "cyclomatic-gate",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "cyclomatic <= 15"
+    },
+    {
+      "id": "import-boundaries",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "adapters do not import app/interfaces"
+    },
+    {
+      "id": "deterministic-runtime",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "domain deterministic"
+    },
+    {
+      "id": "anti-null-gate",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "no public None returns in domain/application"
+    },
+    {
+      "id": "anemic-mutation-gate",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "no module-level anemic status assignment"
+    },
+    {
+      "id": "di-purity",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "application depends on ports only"
+    },
+    {
+      "id": "composition-root-gate",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "adapters constructed only in composition"
+    },
+    {
+      "id": "no-string-sql",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "no SQL strings"
+    },
+    {
+      "id": "no-ddl-in-app",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "no DDL in app"
+    },
+    {
+      "id": "static-security",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "All checks passed!"
+    },
+    {
+      "id": "pii-log-scan",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "no PII in logs"
+    },
+    {
+      "id": "session-token-gate",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "opaque generated session id; no token storage"
+    },
+    {
+      "id": "ci-harden-gate",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "least-privilege workflow"
+    },
+    {
+      "id": "security-headers-gate",
+      "tier": "CORE",
+      "status": "SKIP",
+      "detail": "N/A(stdio MCP, no HTTP)"
+    },
+    {
+      "id": "cors-csrf-gate",
+      "tier": "CORE",
+      "status": "SKIP",
+      "detail": "N/A(no browser-facing service)"
+    },
+    {
+      "id": "live-surface-gate",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "ports live=10"
+    },
+    {
+      "id": "no-swallow-gate",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "no swallowed errors or cancellation"
+    },
+    {
+      "id": "checker-integrity-gate",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "checker AST clean; gates=100 runners=99"
+    },
+    {
+      "id": "ignored-test-gate",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "no ignored tests"
+    },
+    {
+      "id": "err-variant-gate",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "error codes tested=50"
+    },
+    {
+      "id": "pytest-integration",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "b\\site-packages\\pytest_asyncio\\plugin.py:217: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\"\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))"
+    },
+    {
+      "id": "pytest-contract",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "b\\site-packages\\pytest_asyncio\\plugin.py:217: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\"\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))"
+    },
+    {
+      "id": "test-matrix-gate",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "M2 matrix: 214 tests -> 60 entries"
+    },
+    {
+      "id": "boundary-value-gate",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "boundary cases=81"
+    },
+    {
+      "id": "negative-path-gate",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "invalid cases=32"
+    },
+    {
+      "id": "route-matrix-gate",
+      "tier": "CORE",
+      "status": "SKIP",
+      "detail": "N/A(no HTTP routes)"
+    },
+    {
+      "id": "fsm-transition-gate",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "task+job edges covered; tdd transitions=16"
+    },
+    {
+      "id": "coverage-rest-90",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "    0   100%\nsrc\\pagehand\\ports\\clock.py                           7      0      0      0   100%\nsrc\\pagehand\\ports\\events.py                          5      0      0      0   100%\nsrc\\pagehand\\ports\\extractor.py                      26      0      0      0   100%\nsrc\\pagehand\\ports\\ids.py                             3      0      0      0   100%\nsrc\\pagehand\\ports\\schemas.py                         4      0      0      0   100%\n-----------------------------------------------------------------------------------\nTOTAL                                              3398    313    680     65    90%; rest files=74"
+    },
+    {
+      "id": "coverage-ratchet",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "coverage ratchet: 95.00 >= 95.00"
+    },
+    {
+      "id": "no-pragma-no-cover",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "no pragma: no cover"
+    },
+    {
+      "id": "schema-drift",
+      "tier": "CORE",
+      "status": "SKIP",
+      "detail": "N/A(no SQL schema)"
+    },
+    {
+      "id": "api-contract-drift",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "tool contract=16"
+    },
+    {
+      "id": "snapshot-contract",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "contract snapshots=5"
+    },
+    {
+      "id": "docker-security",
+      "tier": "CORE",
+      "status": "SKIP",
+      "detail": "N/A(no Docker)"
+    },
+    {
+      "id": "compose-security",
+      "tier": "CORE",
+      "status": "SKIP",
+      "detail": "N/A(no compose)"
+    },
+    {
+      "id": "prod-config",
+      "tier": "CORE",
+      "status": "SKIP",
+      "detail": "N/A(no prod config)"
+    },
+    {
+      "id": "health-gate",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "{'toolset': 'core', 'engine': 'chromium', 'sessions': [], 'degraded': False}"
+    },
+    {
+      "id": "prod-guard-gate",
+      "tier": "CORE",
+      "status": "PASS",
+      "detail": "no debug bypass in prod path"
+    },
+    {
+      "id": "immutability-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "domain DTOs frozen"
+    },
+    {
+      "id": "context-leak-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "no module-level mutable state"
+    },
+    {
+      "id": "idempotency-matrix-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "keyed hash + status; dispatch digest only; replay proven"
+    },
+    {
+      "id": "error-context-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "error context present"
+    },
+    {
+      "id": "no-transport-in-domain",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "no transport in domain"
+    },
+    {
+      "id": "di-graph-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "all ports wired"
+    },
+    {
+      "id": "port-test-double-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "ports=4 fakes=4"
+    },
+    {
+      "id": "dto-boundary-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "domain DTO boundary clean"
+    },
+    {
+      "id": "inbound-port-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(one inbound MCP)"
+    },
+    {
+      "id": "plugin-boundary-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no plugins)"
+    },
+    {
+      "id": "event-contract-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "event/response contract present"
+    },
+    {
+      "id": "handler-purity-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "handlers call app only"
+    },
+    {
+      "id": "anti-fork-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "single owners"
+    },
+    {
+      "id": "behavior-ssot-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "behavior owners unique"
+    },
+    {
+      "id": "sbom",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "sbom bytes=10104"
+    },
+    {
+      "id": "injection-fuzz",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "values flow as data; fuzz matrix present"
+    },
+    {
+      "id": "ssrf-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "http/https/data/about only; file/javascript rejected"
+    },
+    {
+      "id": "channel-secret-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "no secrets in CI"
+    },
+    {
+      "id": "iac-scan-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no IaC)"
+    },
+    {
+      "id": "e2e-ui",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no UI)"
+    },
+    {
+      "id": "flaky-detector",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "unit suite stable twice"
+    },
+    {
+      "id": "exclude-honesty-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "no greenfield coverage exclusions; omit entries=0"
+    },
+    {
+      "id": "ffi-safety-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no FFI)"
+    },
+    {
+      "id": "blast-radius-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no git baseline)"
+    },
+    {
+      "id": "pytest-property",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "b\\site-packages\\pytest_asyncio\\plugin.py:217: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\"\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))"
+    },
+    {
+      "id": "e2e-only-anti-pattern",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "unit tests=47"
+    },
+    {
+      "id": "scenario-matrix-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "scenarios=6"
+    },
+    {
+      "id": "concurrency-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "profile + task + act one-writer oracles"
+    },
+    {
+      "id": "crash-recovery-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "release + janitor TTL + resume oracle"
+    },
+    {
+      "id": "ttl-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "profile auto-purge off by default"
+    },
+    {
+      "id": "secret-validation-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "secret redaction present"
+    },
+    {
+      "id": "crypto-params-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no crypto surface, sunset M3)"
+    },
+    {
+      "id": "perf-budget-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "perf tests green; PERF-LOCK ids mapped=6 (test or explicit deferral)"
+    },
+    {
+      "id": "query-hygiene-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no SQL)"
+    },
+    {
+      "id": "pagination-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "max pages/items + dedupe + stop reasons + action owner"
+    },
+    {
+      "id": "cache-policy-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "TTL + LRU + revision key + single-flight + artifact overflow"
+    },
+    {
+      "id": "resource-bounds-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "resource bounds present"
+    },
+    {
+      "id": "tx-isolation-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no DB)"
+    },
+    {
+      "id": "lock-order-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no DB)"
+    },
+    {
+      "id": "backfill-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no DB)"
+    },
+    {
+      "id": "api-hygiene-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "tool hygiene present"
+    },
+    {
+      "id": "rate-limit-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no HTTP)"
+    },
+    {
+      "id": "metrics-cardinality-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no metrics surface, sunset M5)"
+    },
+    {
+      "id": "log-sampling-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no log sink, sunset M5)"
+    },
+    {
+      "id": "retry-policy-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "reads retry; writes not present"
+    },
+    {
+      "id": "breaker-config-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no breaker)"
+    },
+    {
+      "id": "error-budget-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no SLO)"
+    },
+    {
+      "id": "async-safety-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "tasks referenced; cancellation re-raised"
+    },
+    {
+      "id": "webhook-signature-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no webhooks)"
+    },
+    {
+      "id": "upload-safety-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "upload root jail + extension/size allowlist + negative tests"
+    },
+    {
+      "id": "notification-safety-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no notifications)"
+    },
+    {
+      "id": "pii-inventory-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "PII inventory present for page/artifact/secret classes"
+    },
+    {
+      "id": "retention-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "retention window + explicit delete + purge test"
+    },
+    {
+      "id": "load-test-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no load harness, sunset M8)"
+    },
+    {
+      "id": "graphql-hygiene-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no GraphQL)"
+    },
+    {
+      "id": "websocket-lifecycle-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no WebSocket)"
+    },
+    {
+      "id": "search-hygiene-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no search)"
+    },
+    {
+      "id": "i18n-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no i18n)"
+    },
+    {
+      "id": "pci-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no payment)"
+    },
+    {
+      "id": "tls-min-version",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no TLS server)"
+    },
+    {
+      "id": "clang-tidy/cppcheck/clippy-deny",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no native)"
+    },
+    {
+      "id": "cert-forbidden-gate",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no certificate surface)"
+    },
+    {
+      "id": "dep-isolation-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "adapters do not import app/interfaces"
+    },
+    {
+      "id": "spec-parity-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "core=16/16 groups=6 openapi=16 full=27 UNMET(AC-043, INVESTIGATE)"
+    },
+    {
+      "id": "reasoning-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "reasoning 2026-11-08-M2-FIX6.md: 8 sections + concrete VERIFY"
+    },
+    {
+      "id": "adversarial-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "adversarial 2026-11-08-M2-final.md: 8 questions + concrete references"
+    },
+    {
+      "id": "decision-log-gate",
+      "tier": "EXTENDED",
+      "status": "PASS",
+      "detail": "adrs=42: 6 fields + >=2 options with dispositions"
+    },
+    {
+      "id": "mutation-critical",
+      "tier": "EXTENDED",
+      "status": "SKIP",
+      "detail": "N/A(no mutation tool, sunset M8)"
+    },
+    {
+      "id": "standards-map-gate",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "standards bidirectional: claims=26 gates=24"
+    },
+    {
+      "id": "evidence-block",
+      "tier": "FOCUS",
+      "status": "PASS",
+      "detail": "evidence honest: green=99 skipped=40 registered=139"
+    }
+  ]
+}

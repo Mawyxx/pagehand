@@ -1,0 +1,51 @@
+# standards.yaml — repo SSOT for standards-map-gate (CORE, bidirectional).
+#
+# Derived from Mawyxx Prime V7.0 §5.7. Only mappings whose gates exist in this
+# repository are listed; a claimed ID is accepted only when every mapped gate is
+# run AND green. Gates map back to at least one claimed ID as well.
+cwe:
+  "20": [param-bounds-gate]
+  "22": [path-escape-gate]
+  "78": [injection-fuzz]
+  "89": [no-string-sql]
+  "94": [static-security]
+  "200": [no-debug-bypass, pii-log-scan]
+  "259": [no-secrets, channel-secret-gate]
+  "269": [mass-assign-gate]
+  "326": [crypto-params-gate]
+  "327": [crypto-params-gate]
+  "362": [idempotency-matrix-gate, atomicity-gate]
+  "434": [upload-safety-gate, path-escape-gate]
+  "476": [anti-null-gate]
+  "532": [pii-log-scan]
+  "639": [idor-ownership-gate]
+  "798": [gitleaks-history, no-secrets]
+  "829": [ci-harden-gate]
+  "863": [trust-pipeline-gate]
+  "915": [mass-assign-gate]
+  "918": [ssrf-gate]
+  "1104": [dependency-audit, sbom]
+
+owasp:
+  A01: [zta-matrix-gate, idor-ownership-gate, path-escape-gate]
+  A03: [no-string-sql, injection-fuzz]
+  A06: [dependency-audit, sbom]
+  A07: [zta-matrix-gate, session-token-gate]
+  A08: [ci-harden-gate]
+  A09: [pii-log-scan, error-context-gate]
+  A10: [ssrf-gate]
+
+asvs:
+  V2: [zta-matrix-gate]
+  V3: [session-token-gate]
+  V4: [zta-matrix-gate, idor-ownership-gate, mass-assign-gate]
+  V5: [injection-fuzz, no-string-sql]
+  V7: [pii-log-scan, error-context-gate]
+
+iso25010:
+  Security: [trust-pipeline-gate, no-secrets]
+
+cisq:
+  Maintainability: [import-graph-gate, behavior-ssot-gate, package-cohesion-gate]
+
+cert: {}

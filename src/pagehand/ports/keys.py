@@ -1,0 +1,23 @@
+"""KeyBackend port — master-key operations; concrete KDFs live in adapters."""
+
+from __future__ import annotations
+
+from typing import Protocol
+
+
+class KeyBackend(Protocol):
+    @property
+    def name(self) -> str: ...
+
+    @property
+    def key_id(self) -> str: ...
+
+    def new_dek(self) -> bytes: ...
+
+    def wrap(self, dek: bytes, *, aad: bytes) -> tuple[str, bytes]: ...
+
+    def unwrap(self, wrapped: bytes, *, aad: bytes, key_id: str) -> bytes: ...
+
+    def available(self) -> bool: ...
+
+    def reason(self) -> str: ...

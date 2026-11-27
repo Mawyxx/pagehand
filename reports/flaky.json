@@ -1,0 +1,161 @@
+{
+  "concurrency": 4,
+  "distinct_pairs": 10,
+  "elapsed_s": 261.907,
+  "gate": "flaky-detector",
+  "headroom_s": 162.0,
+  "max_duration_s": 92.735,
+  "max_run_utilization": 0.9,
+  "min_total_budget_s": 600.0,
+  "ok": true,
+  "order": "random",
+  "outcomes": [
+    "pass"
+  ],
+  "per_run_timeout_s": 180.0,
+  "profile": "pr",
+  "results": [
+    {
+      "detail": "",
+      "duration_s": 88.297,
+      "exit_code": 0,
+      "failing_nodeids": [],
+      "hashseed": "2026209146",
+      "outcome": "pass",
+      "pid": 21544,
+      "run": 1,
+      "run_id": "flaky-01-2026209145",
+      "seed": 2026209145,
+      "tz": "UTC"
+    },
+    {
+      "detail": "",
+      "duration_s": 88.204,
+      "exit_code": 0,
+      "failing_nodeids": [],
+      "hashseed": "1909674292",
+      "outcome": "pass",
+      "pid": 2320,
+      "run": 2,
+      "run_id": "flaky-02-1909674291",
+      "seed": 1909674291,
+      "tz": "Europe/Berlin"
+    },
+    {
+      "detail": "",
+      "duration_s": 88.5,
+      "exit_code": 0,
+      "failing_nodeids": [],
+      "hashseed": "392080157",
+      "outcome": "pass",
+      "pid": 23180,
+      "run": 3,
+      "run_id": "flaky-03-392080156",
+      "seed": 392080156,
+      "tz": "Pacific/Kiritimati"
+    },
+    {
+      "detail": "",
+      "duration_s": 88.547,
+      "exit_code": 0,
+      "failing_nodeids": [],
+      "hashseed": "1853983936",
+      "outcome": "pass",
+      "pid": 17356,
+      "run": 4,
+      "run_id": "flaky-04-1853983935",
+      "seed": 1853983935,
+      "tz": "UTC"
+    },
+    {
+      "detail": "",
+      "duration_s": 91.328,
+      "exit_code": 0,
+      "failing_nodeids": [],
+      "hashseed": "1923246137",
+      "outcome": "pass",
+      "pid": 12072,
+      "run": 5,
+      "run_id": "flaky-05-1923246136",
+      "seed": 1923246136,
+      "tz": "Europe/Berlin"
+    },
+    {
+      "detail": "",
+      "duration_s": 92.735,
+      "exit_code": 0,
+      "failing_nodeids": [],
+      "hashseed": "562384662",
+      "outcome": "pass",
+      "pid": 5500,
+      "run": 6,
+      "run_id": "flaky-06-562384661",
+      "seed": 562384661,
+      "tz": "Pacific/Kiritimati"
+    },
+    {
+      "detail": "",
+      "duration_s": 91.016,
+      "exit_code": 0,
+      "failing_nodeids": [],
+      "hashseed": "255833080",
+      "outcome": "pass",
+      "pid": 4308,
+      "run": 7,
+      "run_id": "flaky-07-255833079",
+      "seed": 255833079,
+      "tz": "UTC"
+    },
+    {
+      "detail": "",
+      "duration_s": 90.782,
+      "exit_code": 0,
+      "failing_nodeids": [],
+      "hashseed": "889757707",
+      "outcome": "pass",
+      "pid": 2412,
+      "run": 8,
+      "run_id": "flaky-08-889757706",
+      "seed": 889757706,
+      "tz": "Europe/Berlin"
+    },
+    {
+      "detail": "",
+      "duration_s": 80.89,
+      "exit_code": 0,
+      "failing_nodeids": [],
+      "hashseed": "1847020921",
+      "outcome": "pass",
+      "pid": 2548,
+      "run": 9,
+      "run_id": "flaky-09-1847020920",
+      "seed": 1847020920,
+      "tz": "Pacific/Kiritimati"
+    },
+    {
+      "detail": "",
+      "duration_s": 82.391,
+      "exit_code": 0,
+      "failing_nodeids": [],
+      "hashseed": "728343382",
+      "outcome": "pass",
+      "pid": 11708,
+      "run": 10,
+      "run_id": "flaky-10-728343381",
+      "seed": 728343381,
+      "tz": "UTC"
+    }
+  ],
+  "runs": 10,
+  "seed_source": "random",
+  "suite": [
+    "tests/unit"
+  ],
+  "total_budget_s": 720.0,
+  "tz_pool": [
+    "UTC",
+    "Europe/Berlin",
+    "Pacific/Kiritimati"
+  ],
+  "waves": 3
+}

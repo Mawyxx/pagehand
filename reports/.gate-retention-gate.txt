@@ -1,0 +1,3 @@
+PASS  EXTENDED retention-gate                     retention window + explicit delete + behavioral purge probe
+SUMMARY pass=1 fail=0 skip=0 total=1
+  EXTENDED: pass=1 fail=0 skip=0

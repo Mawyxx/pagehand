@@ -1,0 +1,1359 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://pagehand.local/spec/mcp-tools-m5.yaml"
+title: "PageHand MCP tool contract — M5 capture/download surface"
+description: >-
+  JSON-Schema tool contract for the 24-tool MCP stdio surface. This file is the
+  machine-readable twin of docs/API-M2.md (core 16), docs/API-M3.md (state 3),
+  docs/API-M4.md (network 4) and docs/API-DOWNLOADS.md (capture 1);
+  spec-parity-gate fails when the tool names here, in the API docs, in
+  docs/TOOLSETS.md and in pagehand.interfaces.mcp.contract.TOOLS disagree.
+contract_version: "M5"
+transport: stdio
+toolset: core
+tool_count: 24
+core_tool_count: 16
+state_tool_count: 19
+network_tool_count: 23
+capture_tool_count: 24
+capture_target_count: 26
+full_tool_count: 30
+notes:
+  - "`core` exposes 16 tools; `state` adds page_profile/page_storage/page_secret (19); `network` adds page_net/page_route/page_ws/page_transport (23); `capture` adds page_capture (24 of the 26 design target)."
+  - "A tool outside the configured toolset returns TOOL_DISABLED{group,hint} and never executes; `trace`/`scenario`/`custom` stay at 23 and never leak page_capture."
+  - "Unsupported action fields are rejected with TOOL_ACTION_INVALID before a dispatch claim; the network and capture tools scope arguments per action and allow no additionalProperties."
+  - "All core stores are durability=process; M3 profiles/state are durable SQLite when enabled."
+  - "full (30 design, ADR 0059/0072) renders 24/30 and remains INVESTIGATE/UNMET (AC-043); screenshot/PDF/permissions capture actions are pending."
+
+$defs:
+  Error:
+    type: object
+    additionalProperties: false
+    required: [code, message, retryable, details, context]
+    properties:
+      code: {type: string}
+      message: {type: string}
+      retryable: {type: boolean}
+      details: {type: object}
+      context: {type: object}
+      hint: {type: string}
+      suggested_tool: {type: string}
+  Meta:
+    type: object
+    required: [duration_ms, untrusted, audit_seq, trace_seq]
+    properties:
+      duration_ms: {type: integer, minimum: 0}
+      untrusted: {const: true}
+      audit_seq: {type: integer, minimum: 0}
+      trace_seq: {type: integer, minimum: 0}
+      session_id: {type: string}
+      snapshot_id: {type: string}
+      url: {type: string}
+      final_url: {type: string}
+      http_status: {type: integer}
+      ready_state: {type: string}
+      navigation: {type: object}
+  Envelope:
+    type: object
+    required: [ok, meta]
+    properties:
+      ok: {type: boolean}
+      data: {type: object}
+      error: {$ref: "#/$defs/Error"}
+      meta: {$ref: "#/$defs/Meta"}
+  SessionInfo:
+    type: object
+    required: [session_id, profile_id, owner_id, tab_id, state, url, created_ms, last_seen_ms, trace_seq]
+    properties:
+      session_id: {type: string}
+      profile_id: {type: string}
+      profile_name: {type: string}
+      owner_id: {type: string}
+      tab_id: {type: string}
+      state: {type: string}
+      url: {type: string}
+      created_ms: {type: integer}
+      last_seen_ms: {type: integer}
+      trace_seq: {type: integer}
+  Action:
+    type: object
+    additionalProperties: false
+    description: >-
+      One action. Reserved M3+ fields (button, count, modifiers, delay_ms,
+      delta_x, to, x, y, prompt_text, secret_ref, secret_handle, extract) are
+      listed in `not` and are rejected with TOOL_ACTION_INVALID.
+    required: [type]
+    properties:
+      type:
+        type: string
+        enum: [click, fill, type, press, select, check, uncheck, hover, scroll,
+               upload, dialog, wait, navigate, back, forward, reload]
+      element_id: {type: string, maxLength: 128}
+      ref: {type: integer, minimum: 0}
+      snapshot_id: {type: string, maxLength: 128}
+      value: {type: string, maxLength: 100000}
+      values:
+        type: array
+        maxItems: 1000
+        items: {type: string, maxLength: 100000}
+      key: {type: string, maxLength: 64}
+      url: {type: string, maxLength: 8192}
+      file_ref: {type: string, maxLength: 1024}
+      wait_for: {type: string, maxLength: 8192}
+      timeout_ms: {type: integer, minimum: 1, maximum: 120000}
+      ms: {type: integer, minimum: 0, maximum: 120000}
+      delta_y: {type: integer, minimum: -1000000, maximum: 1000000}
+    not:
+      anyOf:
+        - {required: [button]}
+        - {required: [count]}
+        - {required: [modifiers]}
+        - {required: [delay_ms]}
+        - {required: [delta_x]}
+        - {required: [to]}
+        - {required: [x]}
+        - {required: [y]}
+        - {required: [prompt_text]}
+        - {required: [secret_ref]}
+        - {required: [secret_handle]}
+        - {required: [extract]}
+  ExtractSchema:
+    type: object
+    required: [kind, fields]
+    properties:
+      schema_version: {type: string, default: "0.1"}
+      name: {type: string}
+      kind: {type: string, enum: [table, grid, list, form, page]}
+      root: {type: string}
+      row: {type: string}
+      header: {type: string}
+      fields:
+        type: array
+        maxItems: 64
+        items:
+          type: object
+          required: [name]
+          properties:
+            name: {type: string}
+            selector: {type: string}
+            column: {type: integer}
+            from: {type: string, enum: [text, textContent, attribute, value, href, dataset, count]}
+            attribute: {type: string}
+            type: {type: string, enum: [string, number, integer, money, date, boolean, url, enum, "string[]"]}
+            required: {type: boolean}
+            trim: {type: boolean}
+            regex: {type: string}
+            regex_group: {type: integer}
+            values: {type: array, items: {type: string}}
+            split: {type: string}
+            join: {type: string}
+            currency: {type: string}
+            sensitive: {type: boolean}
+            on_missing: {type: string, enum: [error, warn, null, skip_row]}
+            on_invalid: {type: string, enum: [error, warn, null, skip_row]}
+      options:
+        type: object
+        properties:
+          max_rows: {type: integer}
+          max_cells: {type: integer}
+          cell_max_chars: {type: integer}
+          skip_empty_rows: {type: boolean}
+          dedupe_by: {type: array, items: {type: string}}
+      frame_id: {type: string}
+      include_sensitive: {type: boolean}
+  TaskSummary:
+    type: object
+    required: [task_id, session_id, status, cursor, done, items, durability]
+    properties:
+      task_id: {type: string}
+      session_id: {type: string}
+      goal: {type: string}
+      status: {type: string, enum: [active, paused, done, cancelled, failed]}
+      cursor: {type: integer, minimum: 0}
+      next: {type: integer, minimum: 0}
+      done: {type: integer, minimum: 0}
+      failed: {type: array, items: {type: integer}}
+      skipped: {type: array, items: {type: integer}}
+      items: {type: integer, minimum: 0}
+      attempts: {type: object}
+      ledger: {type: object}
+      notes: {type: array, items: {type: object}}
+      durability: {const: process}
+  JobSummary:
+    type: object
+    required: [job_id, kind, session_id, status, done, total, progress, durability]
+    properties:
+      job_id: {type: string}
+      kind: {type: string, enum: [foreach, collect, noop]}
+      session_id: {type: string}
+      status: {type: string, enum: [queued, running, done, cancelled, failed]}
+      done: {type: integer, minimum: 0}
+      total: {type: integer, minimum: 0}
+      progress: {type: number, minimum: 0, maximum: 1}
+      error: {type: [string, "null"]}
+      durability: {const: process}
+      created_ms: {type: integer}
+      updated_ms: {type: integer}
+      result: {}
+  ArtifactManifest:
+    type: object
+    required: [path, bytes, sha256, rows, durability]
+    properties:
+      path: {type: string}
+      bytes: {type: integer, minimum: 0}
+      sha256: {type: string}
+      rows: {type: integer, minimum: 0}
+      durability: {const: process}
+
+tools:
+  page_session:
+    title: "Session lifecycle"
+    description: "Open, close or list sessions; checkpoint/recover/resume/pin/pause/reload_state. One session = one profile = one tab in M2."
+    input:
+      type: object
+      required: [action]
+      properties:
+        action: {type: string, enum: [open, close, list, checkpoint, recover, resume, touch, pin, pause, reload_state]}
+        profile_id: {type: string, default: default}
+        profile_name: {type: string}
+        attach: {type: boolean, default: false}
+        owner_id: {type: string, default: agent}
+        session_id: {type: string}
+        ttl_ms:
+          type: integer
+          minimum: 1
+          maximum: 604800000
+          description: "Pin TTL; scoped to action=pin. Any other action rejects it."
+        reason: {type: string, enum: [auth, captcha, mfa, oauth_consent, reauth, payment, legal, manual, other]}
+        instructions: {type: string, maxLength: 2000}
+        checklist: {type: array, items: {type: string, maxLength: 200}, maxItems: 20}
+        timeout_ms: {type: integer, minimum: 1, maximum: 1800000}
+        result_ttl_ms: {type: integer, minimum: 1, maximum: 1800000}
+        transport: {type: string, enum: [local_headed, local_attach, remote_display, url_fallback, native_overlay]}
+    result:
+      type: object
+      properties:
+        session: {$ref: "#/$defs/SessionInfo"}
+        sessions:
+          type: array
+          items: {$ref: "#/$defs/SessionInfo"}
+        handoff_id: {type: string}
+        console_url: {type: string}
+        reloaded: {type: boolean}
+        checkpoint_seq: {type: integer}
+        warnings: {type: array, items: {type: string}}
+    errors: [TOOL_ACTION_INVALID, SESSION_NOT_FOUND, SESSION_EXPIRED, SESSION_BUSY, SESSION_LEASED, SESSION_PAUSED, PROFILE_BUSY, HANDOFF_BUSY, HANDOFF_DISABLED, HANDOFF_DENIED, STALE_CHECKPOINT, CHECKPOINT_FAILED, STATE_WRITE_FAILED, STORAGE_TOO_LARGE, STATE_CORRUPT, STATE_VERSION_UNSUPPORTED, AUTH_STALE, AUTH_CONFLICT, BROWSER_UNAVAILABLE, CONFIG_INVALID]
+    example:
+      arguments: {action: open, profile_id: default}
+      result:
+        ok: true
+        data:
+          session:
+            session_id: s_1
+            profile_id: default
+            owner_id: agent
+            tab_id: tab_1
+            state: active
+            url: about:blank
+            created_ms: 1
+            last_seen_ms: 1
+            trace_seq: 0
+
+  page_nav:
+    title: "Navigation"
+    description: "goto/back/forward/reload, then return the post-navigation page."
+    input:
+      type: object
+      required: [action, session_id]
+      properties:
+        action: {type: string, enum: [goto, back, forward, reload]}
+        session_id: {type: string}
+        url: {type: string, description: "required for goto; http/https/data:text/html/about:blank only"}
+    result:
+      type: object
+      properties:
+        navigation: {type: object}
+        page: {type: object}
+        page_revision: {type: string}
+        revision: {type: object}
+        cached: {type: boolean}
+    errors: [TOOL_ACTION_INVALID, SESSION_NOT_FOUND, POLICY_BLOCKED, PAGE_NAVIGATION_FAILED, NAVIGATION_TIMEOUT, PAGE_NOT_READY]
+    example:
+      arguments: {action: goto, session_id: s_1, url: "https://example.com"}
+      result:
+        ok: true
+        data:
+          navigation: {navigation_id: nav_1, to_url: "https://example.com/", status: 200}
+          page: {snapshot_id: snap_1, url: "https://example.com/", title: Example}
+          page_revision: "nav_1:1:0:1"
+          cached: false
+
+  page_read:
+    title: "Page observation"
+    description: >-
+      observe/snapshot/text/find/outline/ax/events. Reads never dispatch a side
+      effect and stay ungated (ADR 0042).
+    input:
+      type: object
+      required: [session_id]
+      properties:
+        session_id: {type: string}
+        mode: {type: string, enum: [observe, snapshot, text, find, outline, ax, events], default: observe}
+        max_chars: {type: integer, minimum: 1, maximum: 100000}
+        max_elements: {type: integer, minimum: 1, maximum: 2000}
+        include_hidden: {type: boolean, default: false}
+        since_revision: {type: string}
+        delta: {type: boolean, description: "snapshot only; requires since_revision"}
+        cursor: {type: string}
+        query: {type: string, description: "find only, e.g. role=button name~Sign limit=20"}
+        max_depth: {type: integer, minimum: 1, maximum: 10}
+        max_nodes: {type: integer, minimum: 1}
+        limit: {type: integer, minimum: 1}
+    result:
+      type: object
+      description: "Mode-specific: page/diff (observe), full page or delta (snapshot), text/cursor (text), matches (find), tree (outline/ax), events (events)."
+      properties:
+        page_revision: {type: string}
+        context_chars: {type: integer}
+        context_budget: {type: integer}
+    errors: [TOOL_ACTION_INVALID, SESSION_NOT_FOUND, REVISION_EXPIRED, CURSOR_INVALID, LIMIT_EXCEEDED, PAGE_NOT_READY, TEXT_UNAVAILABLE]
+    example:
+      arguments: {mode: find, session_id: s_1, query: "role=button name~Sign limit=5"}
+      result:
+        ok: true
+        data:
+          query: "role=button name~Sign limit=5"
+          limit: 5
+          count: 1
+          total_matches: 1
+          results: [{id: el_go, ref: 1, kind: button, role: button, name: "Sign in", stability: high, frame_id: f0}]
+
+  page_act:
+    title: "Batch actions"
+    description: >-
+      Typed action batch with one post-action page. observe=auto|compact|snapshot|none.
+      Per-action extraction is not implemented in M2: use page_extract(action_spec=...).
+    input:
+      type: object
+      required: [session_id, actions]
+      properties:
+        session_id: {type: string}
+        actions:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: {$ref: "#/$defs/Action"}
+        continue_on_error: {type: boolean, default: false}
+        stop_on_navigation: {type: boolean, default: true}
+        observe: {type: string, enum: [auto, compact, snapshot, none], default: auto}
+    result:
+      type: object
+      required: [results, partial, stop_reason, page_revision, dispatched, safe_to_retry_action]
+      properties:
+        results:
+          type: array
+          items:
+            type: object
+            required: [index, type, status]
+            properties:
+              index: {type: integer}
+              type: {type: string}
+              status: {type: string, enum: [ok, error]}
+              dispatched: {type: boolean}
+              code: {type: string}
+              outcome_unknown: {type: boolean}
+              safe_to_retry_action: {type: boolean}
+              navigation_observed: {type: boolean}
+              navigation_id: {type: string}
+              dispatch_id: {type: string}
+              cause: {type: string}
+              message: {type: string}
+        partial: {type: boolean}
+        stop_reason: {type: string, enum: [complete, navigation, error, auth_required]}
+        navigation: {type: [object, "null"]}
+        page: {type: [object, "null"]}
+        page_revision: {type: string}
+        revision: {type: object}
+        cached: {type: boolean}
+        diff: {type: object}
+        next_actions: {type: array}
+        errors: {type: array}
+        timings: {type: object}
+        dispatched: {type: boolean}
+        safe_to_retry_action: {type: boolean}
+        dispatch_id: {type: string}
+        observe: {type: string}
+        context_budget: {type: integer}
+        context_chars: {type: integer}
+    errors: [TOOL_ACTION_INVALID, LIMIT_EXCEEDED, ELEMENT_NOT_FOUND, ELEMENT_AMBIGUOUS, ELEMENT_NOT_ACTIONABLE, SNAPSHOT_STALE, AUTH_REQUIRED, ACTION_TIMEOUT, ACTION_OUTCOME_UNKNOWN, NAVIGATION_IN_PROGRESS, PAGE_NOT_READY, WAIT_TIMEOUT]
+    example:
+      arguments:
+        session_id: s_1
+        observe: auto
+        actions:
+          - {type: fill, element_id: el_email, value: "a@b.c"}
+          - {type: click, element_id: el_login, wait_for: navigation, timeout_ms: 15000}
+      result:
+        ok: true
+        data:
+          results:
+            - {index: 0, type: fill, status: ok, dispatched: true}
+            - {index: 1, type: click, status: ok, dispatched: true, navigation_observed: true}
+          partial: false
+          stop_reason: complete
+          page: {snapshot_id: snap_11, url: "https://example.com/home"}
+          page_revision: "nav_8:12:44:1"
+          dispatched: true
+          safe_to_retry_action: false
+          dispatch_id: d_1
+
+  page_invoke:
+    title: "Semantic invoke"
+    description: "Plan or execute a form/link invoke; dry_run returns the plan only."
+    input:
+      type: object
+      required: [session_id]
+      properties:
+        session_id: {type: string}
+        element_id: {type: string}
+        ref: {type: integer, minimum: 0}
+        values: {type: object, additionalProperties: {type: string}}
+        observe: {type: string, enum: [auto, compact, snapshot, none], default: auto}
+        dry_run: {type: boolean, default: false}
+        idempotency_key: {type: string}
+        allow_extra: {type: boolean, default: false}
+        allow_hidden: {type: boolean, default: false}
+    result:
+      type: object
+      properties:
+        plan: {type: object}
+        executable: {type: boolean}
+        errors: {type: array}
+        results: {type: array}
+        page: {type: [object, "null"]}
+        page_revision: {type: string}
+        status: {type: string}
+        replayed: {type: boolean}
+        dispatched: {type: boolean}
+        safe_to_retry_action: {type: boolean}
+        dispatch_id: {type: string}
+    errors: [TOOL_ACTION_INVALID, FIELD_UNKNOWN, FORM_INVALID, FIELD_HIDDEN, FORM_NOT_BOUND, ELEMENT_NOT_ACTIONABLE, SNAPSHOT_STALE, IDEMPOTENCY_CONFLICT, ACTION_OUTCOME_UNKNOWN, AUTH_REQUIRED]
+    example:
+      arguments:
+        session_id: s_1
+        element_id: el_register
+        values: {email: "user@example.com", password: "GoodPass123"}
+        idempotency_key: reg-1
+      result:
+        ok: true
+        data:
+          page: {snapshot_id: snap_12, url: "https://example.com/welcome"}
+          page_revision: "nav_9:1:0:1"
+          dispatched: true
+          dispatch_id: d_2
+
+  page_wait_for:
+    title: "Server-side wait"
+    description: >-
+      Wait for a readiness or network condition on the server; never sleep in the client.
+      condition=response waits for the next matching response after since_seq (default: the
+      session cursor at call time), so a repeated wait never returns an old response.
+    input:
+      type: object
+      required: [session_id, condition]
+      properties:
+        session_id: {type: string}
+        condition:
+          type: string
+          description: "network_idle | response | download | mutation | selector=… | text=… | url=… | ready=load|interactive|complete | ms=…"
+        timeout_ms: {type: integer, minimum: 1, maximum: 120000, default: 10000}
+        since_seq:
+          type: integer
+          minimum: 0
+          description: "Exclusive cursor: network_seq for condition=response, download seq floor for condition=download"
+        method: {type: string, description: "response filter: HTTP method"}
+        url: {type: string, description: "response filter: URL glob"}
+        url_regex: {type: string, description: "response filter: bounded URL regex"}
+        status: {type: string, description: "response filter: code or range (200, 2xx, 4xx)"}
+        kind: {type: string, enum: [http, ws, sse]}
+        resource_type: {type: string, description: "response filter: network resource type"}
+        quiet_ms: {type: integer, minimum: 0, description: "network_idle quiet window"}
+        download_id:
+          type: string
+          description: "condition=download: wait for this session-scoped record"
+        download_state:
+          type: array
+          items:
+            type: string
+            enum: [completed, saved, failed, blocked, canceled]
+          description: "condition=download: terminal states to accept (default all five)"
+    result:
+      type: object
+      required: [condition, matched, elapsed_ms]
+      properties:
+        condition: {type: string}
+        matched: {const: true}
+        elapsed_ms: {type: integer}
+        url: {type: string}
+        ready_state: {type: string}
+        request_id: {type: string}
+        status: {type: integer}
+        seq: {type: integer}
+        method: {type: string}
+        network_seq: {type: integer}
+        in_flight: {type: integer}
+        download_id: {type: string}
+        state: {type: string}
+        bytes: {type: integer, minimum: 0}
+        suggested_filename: {type: string}
+        reason: {type: string}
+    errors: [TOOL_ACTION_INVALID, WAIT_TIMEOUT, LIMIT_EXCEEDED, SESSION_NOT_FOUND]
+    example:
+      arguments: {session_id: s_1, condition: "response", url: "*/api/items", method: POST, status: "2xx", timeout_ms: 5000}
+      result:
+        ok: true
+        data: {condition: "response", matched: true, elapsed_ms: 120, request_id: req_9, status: 201, seq: 9, method: POST, url: "https://example.com/api/items", network_seq: 9}
+
+  page_extract:
+    title: "Typed extraction and schema registry"
+    description: >-
+      run/save/get/list/delete. action may also be a schema object (shorthand for run).
+      action_spec runs one action before extraction, giving one-call action+extract.
+    input:
+      type: object
+      required: [session_id]
+      properties:
+        action:
+          description: "run|save|get|list|delete, or an ExtractSchema object (run)"
+          oneOf:
+            - {type: string, enum: [run, save, get, list, delete]}
+            - {$ref: "#/$defs/ExtractSchema"}
+        session_id: {type: string}
+        schema: {$ref: "#/$defs/ExtractSchema"}
+        schema_name: {type: string}
+        name: {type: string}
+        action_spec: {$ref: "#/$defs/Action"}
+        frame_id: {type: string}
+        include_sensitive: {type: boolean}
+    result:
+      type: object
+      properties:
+        schema_hash: {type: string}
+        schema_name: {type: string}
+        schema_version: {type: integer, minimum: 0}
+        kind: {type: string}
+        page_revision: {type: string}
+        columns: {type: array, items: {type: string}}
+        rows: {type: array, items: {type: object}}
+        count: {type: integer, minimum: 0}
+        truncated: {type: boolean}
+        warnings: {type: array}
+        coverage: {type: object}
+        cached: {type: boolean}
+        extracted: {type: object}
+        schemas: {type: array}
+        deleted: {type: boolean}
+    errors: [SCHEMA_INVALID, SCHEMA_NOT_FOUND, EXTRACT_ROOT_NOT_FOUND, EXTRACT_TYPE_INVALID, EXTRACT_LIMIT, EXTRACT_REGEX_TIMEOUT, EXTRACT_TIMEOUT, EXTRACT_SENSITIVE_BLOCKED, FRAME_UNAVAILABLE, AUTH_REQUIRED, LIMIT_EXCEEDED, TOOL_ACTION_INVALID]
+    example:
+      arguments:
+        action: run
+        session_id: s_1
+        schema:
+          kind: table
+          root: "table#prices"
+          row: "tbody tr"
+          fields: [{name: title, selector: "td:nth-child(1)"}]
+      result:
+        ok: true
+        data:
+          schema_hash: "sha256:…"
+          kind: table
+          columns: [title]
+          rows: [{values: {title: Widget}, element_id: el_9}]
+          count: 1
+          truncated: false
+
+  page_task:
+    title: "Task ledger"
+    description: "Session-scoped task manifest, notes, resume and finish/cancel."
+    input:
+      type: object
+      required: [action, session_id]
+      properties:
+        action: {type: string, enum: [start, status, note, resume, finish, cancel, list]}
+        session_id: {type: string}
+        goal: {type: string}
+        task_id: {type: string}
+        text: {type: string}
+        items: {type: array, maxItems: 100}
+        step: {type: object, description: "{action?: Action, invoke?: Invoke, extract?: ExtractSchema}"}
+        retry_failed: {type: boolean, default: false}
+    result:
+      type: object
+      properties:
+        task: {$ref: "#/$defs/TaskSummary"}
+        tasks: {type: array, items: {$ref: "#/$defs/TaskSummary"}}
+        rows: {type: array}
+        artifact: {$ref: "#/$defs/ArtifactManifest"}
+        summary: {type: object}
+        resumed_from: {type: integer}
+    errors: [TASK_NOT_FOUND, TASK_INVALID, TASK_BUSY, TOOL_ACTION_INVALID, POLICY_BLOCKED, ARTIFACT_TOO_LARGE, ARTIFACT_WRITE_FAILED, ARTIFACT_PERMISSION_UNVERIFIED, AUTH_REQUIRED]
+    example:
+      arguments: {action: start, goal: "collect 50 prices", session_id: s_1}
+      result:
+        ok: true
+        data:
+          task: {task_id: task_1, session_id: s_1, status: active, cursor: 0, done: 0, items: 0, durability: process}
+
+  page_foreach:
+    title: "Server-side loop"
+    description: "Run a task step over items with a resumable ledger and one dispatch per item."
+    input:
+      type: object
+      required: [session_id, task_id, items]
+      properties:
+        session_id: {type: string}
+        task_id: {type: string}
+        items: {type: array, maxItems: 100}
+        step: {type: object}
+        stop_on_error: {type: boolean, default: false}
+        retry_failed: {type: boolean, default: false}
+        idempotency_key: {type: string, description: "format template: {task_id} {index} {row_key}"}
+    result:
+      type: object
+      required: [task_id, status, done, failed, skipped, cursor, items, attempts, ledger, stop_reason]
+      properties:
+        task_id: {type: string}
+        status: {type: string}
+        done: {type: integer}
+        failed: {type: array, items: {type: integer}}
+        skipped: {type: array, items: {type: integer}}
+        cursor: {type: integer}
+        items: {type: integer}
+        attempts: {type: object}
+        ledger: {type: object}
+        stop_reason: {type: string}
+        truncated: {type: boolean}
+        rows: {type: array}
+        artifact: {$ref: "#/$defs/ArtifactManifest"}
+        summary: {type: object}
+        task: {$ref: "#/$defs/TaskSummary"}
+    errors: [TASK_NOT_FOUND, TASK_BUSY, LIMIT_EXCEEDED, ARTIFACT_TOO_LARGE, ARTIFACT_WRITE_FAILED, ARTIFACT_PERMISSION_UNVERIFIED, AUTH_REQUIRED, ACTION_OUTCOME_UNKNOWN, TOOL_ACTION_INVALID]
+    example:
+      arguments:
+        session_id: s_1
+        task_id: task_1
+        items: [{id: "1"}, {id: "2"}]
+        step: {type: click, element_id: el_1}
+      result:
+        ok: true
+        data: {task_id: task_1, status: done, done: 2, failed: [], skipped: [], cursor: 2, items: 2, attempts: {}, ledger: {}, stop_reason: complete}
+
+  page_collect:
+    title: "Paginated collection"
+    description: "One extraction per page with first-wins dedupe and an honest stop reason."
+    input:
+      type: object
+      required: [session_id]
+      properties:
+        session_id: {type: string}
+        schema: {$ref: "#/$defs/ExtractSchema"}
+        schema_name: {type: string}
+        next:
+          oneOf:
+            - {type: string, description: "CSS selector of the next-page trigger"}
+            - type: object
+              properties:
+                selector: {type: string}
+                element_id: {type: string}
+                wait_for: {type: string}
+        max_pages: {type: integer, minimum: 1, maximum: 100, default: 20}
+        max_items: {type: integer, minimum: 1, maximum: 10000, default: 1000}
+        dedupe_by: {type: array, items: {type: string}}
+        task_id: {type: string}
+    result:
+      type: object
+      required: [status, pages, unique, duplicates, truncated, stop_reason, durability]
+      properties:
+        status: {type: string, enum: [done, failed, cancelled]}
+        pages: {type: integer, minimum: 0}
+        unique: {type: integer, minimum: 0}
+        duplicates: {type: integer, minimum: 0}
+        truncated: {type: boolean}
+        stop_reason: {type: string, enum: [no_next, max_pages, max_items, error, cancelled]}
+        error: {type: [string, "null"]}
+        durability: {const: process}
+        items: {type: [array, "null"]}
+        artifact: {$ref: "#/$defs/ArtifactManifest"}
+        summary: {type: object}
+        context_chars: {type: integer}
+    errors: [SCHEMA_INVALID, TOOL_ACTION_INVALID, LIMIT_EXCEEDED, EXTRACT_ROOT_NOT_FOUND, EXTRACT_LIMIT, ARTIFACT_TOO_LARGE, ARTIFACT_WRITE_FAILED, ARTIFACT_PERMISSION_UNVERIFIED, AUTH_REQUIRED]
+    example:
+      arguments:
+        session_id: s_1
+        schema: {kind: list, root: "ul#items", row: li, fields: [{name: title, selector: a}]}
+        next: {selector: "a.next"}
+        max_items: 50
+      result:
+        ok: true
+        data: {status: done, pages: 1, unique: 50, duplicates: 0, truncated: false, stop_reason: no_next, durability: process, items: []}
+
+  page_job:
+    title: "Async jobs"
+    description: "Session-scoped job registry for foreach/collect/noop."
+    input:
+      type: object
+      required: [action]
+      properties:
+        action: {type: string, enum: [start, status, result, cancel, list]}
+        session_id: {type: string}
+        job_id: {type: string}
+        kind: {type: string, enum: [foreach, collect, noop]}
+        params: {type: object}
+    result:
+      type: object
+      properties:
+        job: {$ref: "#/$defs/JobSummary"}
+        jobs: {type: array, items: {$ref: "#/$defs/JobSummary"}}
+        result: {}
+        scheduled: {type: boolean}
+    errors: [JOB_NOT_FOUND, JOB_INVALID, TOOL_ACTION_INVALID, SESSION_NOT_FOUND]
+    example:
+      arguments: {action: start, kind: noop, session_id: s_1, params: {}}
+      result:
+        ok: true
+        data:
+          job: {job_id: job_1, kind: noop, session_id: s_1, status: queued, done: 0, total: 0, progress: 0, durability: process}
+
+  page_reconcile:
+    title: "Dispatch reconciliation"
+    description: "Read-only classification of a dispatch; never re-clicks."
+    input:
+      type: object
+      required: [session_id, dispatch_id]
+      properties:
+        session_id: {type: string}
+        dispatch_id: {type: string}
+    result:
+      type: object
+      required: [outcome, dispatch_id, evidence, redispatched]
+      properties:
+        outcome: {type: string, enum: [applied, not_applied, unknown]}
+        dispatch_id: {type: string}
+        evidence:
+          type: object
+          properties:
+            revision_before: {type: [string, "null"]}
+            revision_after: {type: [string, "null"]}
+            current_revision: {type: [string, "null"]}
+            ledger_state: {type: string}
+            dispatched: {type: boolean}
+            diff: {type: object}
+            outcome: {type: [string, "null"]}
+            reason: {type: string}
+        redispatched: {const: false}
+    errors: [TOOL_ACTION_INVALID, SESSION_NOT_FOUND]
+    example:
+      arguments: {session_id: s_1, dispatch_id: d_1}
+      result:
+        ok: true
+        data: {outcome: applied, dispatch_id: d_1, evidence: {ledger_state: committed, dispatched: true}, redispatched: false}
+
+  page_tabs:
+    title: "Tab registry"
+    description: "Single-tab registry in M2; multi-tab belongs to M6."
+    input:
+      type: object
+      required: [action, session_id]
+      properties:
+        action: {type: string, enum: [list, switch, close, open]}
+        session_id: {type: string}
+        tab_id: {type: string}
+    result:
+      type: object
+      properties:
+        tabs:
+          type: array
+          items: {type: object, properties: {tab_id: {type: string}, url: {type: string}, active: {type: boolean}}}
+        tab_id: {type: string}
+        active: {type: boolean}
+    errors: [TOOL_ACTION_INVALID, TOOL_DISABLED, POLICY_BLOCKED, SESSION_NOT_FOUND]
+    example:
+      arguments: {action: list, session_id: s_1}
+      result:
+        ok: true
+        data: {tabs: [{tab_id: tab_1, url: "https://example.com/", active: true}]}
+
+  page_handoff:
+    title: "Human handoff"
+    description: "Blocking request/attach with terminal-only results, one-shot tokens and loopback url_fallback; status/cancel are allowed while paused."
+    input:
+      type: object
+      required: [action]
+      properties:
+        action: {type: string, enum: [request, attach, status, cancel, events]}
+        session_id: {type: string}
+        handoff_id: {type: string}
+        reason:
+          type: string
+          enum: [auth, captcha, mfa, oauth_consent, reauth, payment, legal, manual, other, login]
+        instructions: {type: string, maxLength: 2000}
+        checklist: {type: array, items: {type: string, maxLength: 200}, maxItems: 20}
+        timeout_ms: {type: integer, minimum: 1, maximum: 1800000, default: 600000}
+        result_ttl_ms: {type: integer, minimum: 1, maximum: 1800000, default: 600000}
+        transport:
+          type: string
+          enum: [local_headed, local_attach, remote_display, url_fallback, native_overlay]
+          default: url_fallback
+        wait: {type: boolean, default: true}
+        attach: {type: boolean, default: false}
+    result:
+      type: object
+      properties:
+        status: {type: string}
+        handoff_id: {type: string}
+        session_id: {type: string}
+        state: {type: string}
+        console_url: {type: string}
+        checkpoint: {type: object}
+        human_note: {type: string}
+        checklist: {type: array}
+        navigation: {type: object}
+        snapshot: {type: object}
+        diff: {type: object}
+        events: {type: array}
+        cancelled: {type: boolean}
+    errors: [TOOL_ACTION_INVALID, TOOL_DISABLED, HANDOFF_DISABLED, HANDOFF_BUSY, HANDOFF_TIMEOUT, HANDOFF_ABORTED, HANDOFF_CANCELLED, HANDOFF_TOKEN_INVALID, HANDOFF_DENIED, HANDOFF_FAILED, HANDOFF_RESULT_EXPIRED, SESSION_PAUSED, SESSION_LEASED, SESSION_NOT_FOUND]
+    example:
+      arguments: {action: request, session_id: s_1, reason: captcha, wait: false}
+      result:
+        ok: true
+        data: {state: waiting_human, handoff_id: h_1, console_url: "http://127.0.0.1:8765/console#handoff=h_1&token=***"}
+
+  page_profile:
+    title: "Profile lifecycle and portability"
+    description: "ensure/get/list/archive/delete/clone/export/import/rotate_key/rotate_auth."
+    input:
+      type: object
+      required: [action]
+      properties:
+        action: {type: string, enum: [ensure, get, list, archive, delete, clone, export, import, rotate_key, rotate_auth]}
+        profile_id: {type: string}
+        profile_name: {type: string}
+        name: {type: string, maxLength: 64}
+        source: {type: string, description: "clone source profile id"}
+        source_profile_id: {type: string, description: "clone source profile id (alias of source)"}
+        include: {type: array, items: {type: string, enum: [cookies, local_storage, indexed_db, caches]}}
+        bundle: {type: string, maxLength: 128}
+        path: {type: string, maxLength: 128, description: "export bundle file name (alias of bundle)"}
+        mode: {type: string, enum: [merge, replace], default: merge}
+        passphrase_ref: {type: string, pattern: "^[A-Z_][A-Z0-9_]*$"}
+        force: {type: boolean, default: false}
+        limit: {type: integer, minimum: 1, maximum: 200, default: 50}
+        offset: {type: integer, minimum: 0, default: 0}
+        allow_persisted:
+          type: boolean
+          default: false
+          description: "import into a live profile's persisted state; otherwise PROFILE_BUSY."
+    result:
+      type: object
+      properties:
+        profile: {type: object}
+        profiles: {type: array, items: {type: object}}
+        total: {type: integer}
+        has_more: {type: boolean}
+        deleted: {type: boolean}
+        bundle: {type: string}
+        manifest: {type: object}
+        checkpoint_seq: {type: integer}
+    errors: [TOOL_ACTION_INVALID, TOOL_DISABLED, PROFILE_NOT_FOUND, PROFILE_ARCHIVED, PROFILE_CONFLICT, PROFILE_BUSY, KEY_BACKEND_UNAVAILABLE, IDB_EXPORT_UNSUPPORTED, STATE_CORRUPT, STATE_VERSION_UNSUPPORTED, KEY_MISMATCH, STORAGE_TOO_LARGE, AUTH_STALE, AUTH_CONFLICT, STATE_WRITE_FAILED, ARTIFACT_PERMISSION_UNVERIFIED, CONFIG_INVALID]
+    example:
+      arguments: {action: ensure, name: work}
+      result:
+        ok: true
+        data:
+          profile: {profile_id: p_1, name: work, lifecycle: created, status: created}
+
+  page_storage:
+    title: "Cookies, web storage, carriers and state bundles"
+    description: "cookie_* / storage_* / idb_* / cache_* / state_export|import|prune."
+    input:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [cookie_set, cookie_list, cookie_delete, cookie_clear, cookie_import,
+                 cookie_export, storage_list, storage_get, storage_set, storage_delete,
+                 storage_clear, idb_list, idb_store_list, idb_keys, idb_get, idb_put,
+                 idb_delete, cache_list, cache_keys, cache_delete, state_export,
+                 state_import, state_prune]
+        session_id: {type: string}
+        profile_id: {type: string}
+        profile_name: {type: string}
+        storage: {type: string, enum: [local, session], default: local}
+        origin: {type: string, maxLength: 2048}
+        key: {type: string, maxLength: 256}
+        value: {type: string, maxLength: 1048576}
+        name: {type: string, maxLength: 256}
+        db: {type: string, maxLength: 256}
+        store: {type: string, maxLength: 256}
+        limit: {type: integer, minimum: 1, maximum: 1000, default: 100}
+        cookie: {type: object}
+        cookies: {type: array, items: {type: object}, maxItems: 1000}
+        include: {type: array, items: {type: string, enum: [cookies, local_storage, indexed_db, caches]}}
+        bundle: {type: string, maxLength: 128}
+        mode: {type: string, enum: [merge, replace], default: merge}
+        passphrase_ref: {type: string}
+        origins: {type: array, items: {type: string}}
+        carriers: {type: array, items: {type: string, enum: [local_storage, idb, caches]}}
+        live:
+          type: boolean
+          description: "true=force live context; false=persisted. A profile-scoped read defaults live; a profile-scoped write needs allow_persisted=true."
+        allow_persisted:
+          type: boolean
+          default: false
+          description: "Explicit persisted access while the profile is live; otherwise PROFILE_BUSY."
+    result:
+      type: object
+      properties:
+        cookies: {type: array}
+        items: {type: object}
+        origins: {type: array}
+        live_source: {type: string, enum: [live, persisted]}
+        checkpoint_seq: {type: integer}
+        bundle: {type: string}
+        manifest: {type: object}
+        databases: {type: array}
+        stores: {type: array}
+        keys: {type: array}
+        caches: {type: array}
+        value: {}
+        deleted: {type: integer}
+    errors: [TOOL_ACTION_INVALID, TOOL_DISABLED, SESSION_NOT_FOUND, PROFILE_NOT_FOUND, PROFILE_BUSY, IDB_EXPORT_UNSUPPORTED, STORAGE_TOO_LARGE, STATE_CORRUPT, STATE_VERSION_UNSUPPORTED, KEY_MISMATCH, STATE_WRITE_FAILED, ARTIFACT_PERMISSION_UNVERIFIED, CONFIG_INVALID, POLICY_BLOCKED]
+    example:
+      arguments: {action: cookie_list, session_id: s_1}
+      result:
+        ok: true
+        data: {cookies: [], count: 0, live_source: live}
+
+  page_secret:
+    title: "One-shot secret handles"
+    description: "add/fill/status/revoke; memory-only, TTL<=1h, origin/field bound, single use."
+    input:
+      type: object
+      required: [action]
+      properties:
+        action: {type: string, enum: [add, fill, status, revoke]}
+        handle: {type: string}
+        source: {type: string, enum: [env, file, prompt]}
+        name: {type: string, description: "env var or jailed file name; never the value"}
+        allowed_origins: {type: array, items: {type: string}, minItems: 1, maxItems: 10}
+        allowed_fields: {type: array, items: {type: string}, maxItems: 20}
+        ttl_ms: {type: integer, minimum: 1, maximum: 3600000}
+        label: {type: string, maxLength: 64}
+        session_id: {type: string}
+        element_id: {type: string}
+        field: {type: string, description: "Optional caller assertion; must equal the resolved element field identity"}
+    result:
+      type: object
+      properties:
+        handle: {type: string}
+        expires_ms: {type: integer}
+        filled: {type: boolean}
+        revoked: {type: boolean}
+        state: {type: string}
+    errors: [TOOL_ACTION_INVALID, TOOL_DISABLED, SECRET_HANDLE_INVALID, SECRET_ORIGIN_MISMATCH, AUTH_REQUIRED, HANDOFF_UNAVAILABLE, CONFIG_INVALID, ARTIFACT_PERMISSION_UNVERIFIED]
+    example:
+      arguments: {action: status, handle: sec_1}
+      result:
+        ok: true
+        data: {handle: sec_1, state: active, single_use: true}
+
+  page_net:
+    title: "HTTP/WS/SSE journal"
+    description: >-
+      list/get/summary/stats/clear/export over the one recorder. Records, headers
+      and bodies are complete (ADR 0060); logs/audit stay value-free. Each action
+      accepts only its own arguments (no additionalProperties).
+    input:
+      type: object
+      additionalProperties: false
+      required: [action, session_id]
+      properties:
+        action: {type: string, enum: [list, get, summary, stats, clear, export]}
+        session_id: {type: string}
+        request_id: {type: string, description: "get only"}
+        filters:
+          type: object
+          description: "list/summary; url_glob, url_regex, method, status, kind, resource_type, navigation_id, since_seq, until_seq, failed_only"
+        since_seq: {type: integer, minimum: 0}
+        until_seq: {type: integer, minimum: 0}
+        limit: {type: integer, minimum: 1, maximum: 1000}
+        cursor: {type: string}
+        include_body: {type: boolean, default: true, description: "get only"}
+        body_limit: {type: integer, minimum: 1, maximum: 16777216}
+        body_offset: {type: integer, minimum: 0}
+        tab_id: {type: string, maxLength: 256, description: "clear only; defaults to the session tab"}
+        disk: {type: boolean, default: false, description: "clear only; also remove the selected session/tab durable segment"}
+        format: {type: string, enum: [har, ndjson], default: har, description: "export only"}
+        include_bodies: {type: boolean, default: true}
+        max_bytes: {type: integer, minimum: 1, maximum: 104857600}
+        path: {type: string, maxLength: 128, description: "export only; safe leaf under the export root"}
+    result:
+      type: object
+      properties:
+        session_id: {type: string}
+        tab_id: {type: string}
+        records: {type: array}
+        next_cursor: {type: [string, "null"]}
+        truncated: {type: boolean}
+        since_seq: {type: [integer, "null"], description: "export only; echoed window start"}
+        until_seq: {type: [integer, "null"], description: "export only; echoed window end"}
+        include_bodies: {type: boolean, description: "export only; echoed request"}
+        max_bytes: {type: integer, description: "export only; the applied byte cap"}
+        oldest_seq: {type: integer}
+        network_seq: {type: integer}
+        total: {type: integer}
+        by_kind: {type: object}
+        by_status: {type: object}
+        by_host: {type: object}
+        failed: {type: integer}
+        frames: {type: integer}
+        ring_size: {type: integer}
+        capacity: {type: integer}
+        appended: {type: integer}
+        evicted: {type: integer}
+        known: {type: integer}
+        stored_bodies: {type: integer}
+        recording: {type: string, enum: ["on", interrupted, degraded], description: "ADR 0069 lifecycle label; never a phase name"}
+        recording_owner: {type: [string, "null"], description: "owner id of the live/recovering supervisor; null without durable recording"}
+        interrupted_records: {type: array, items: {type: string}, description: "bounded in-flight request ids recovered from the previous run (ADR 0069)"}
+        interrupted_at_ms: {type: [integer, "null"], description: "last liveness fact of the dead owner, epoch ms"}
+        recovery:
+          type: object
+          description: "what the bounded startup recovery observed; tail_repaired is the only truncation ever performed"
+          required: [tail_repaired, scan_truncated]
+          properties:
+            tail_repaired: {type: boolean}
+            scan_truncated: {type: boolean}
+        spilled: {type: integer}
+        body_truncated: {type: integer}
+        inline_bytes: {type: integer}
+        body_bytes_max: {type: integer}
+        disk_truncated: {type: boolean}
+        disk_bytes: {type: integer}
+        disk_path: {type: [string, "null"], description: "durable NDJSON segment for this session/tab; null when disk recording is off"}
+        retention_days: {type: [integer, "null"]}
+        cleared: {type: integer}
+        disk: {type: boolean}
+        disk_removed: {type: integer}
+        path: {type: string}
+        format: {type: string}
+        bytes: {type: integer}
+        sha256: {type: string}
+        security:
+          type: object
+          description: "read-back protection of the published export leaf; never an unproven constant"
+          required: [mechanism, verified]
+          properties:
+            mechanism: {type: string, enum: [posix_mode, windows_acl]}
+            verified: {type: boolean}
+            mode: {type: string, description: "POSIX only; the exact 0600 mode"}
+            aces: {type: array, items: {type: string}, description: "Windows only; verified DACL ACEs"}
+            reason: {type: string, description: "not part of a published export: an unverified leaf raises ARTIFACT_PERMISSION_UNVERIFIED and returns no result at all"}
+        local_only: {type: boolean}
+        sensitive: {type: boolean}
+    errors: [TOOL_ACTION_INVALID, TOOL_DISABLED, SESSION_NOT_FOUND, SCHEMA_INVALID, LIMIT_EXCEEDED, NETWORK_RECORD_NOT_FOUND, NETWORK_RECORD_EXPIRED, POLICY_BLOCKED, ARTIFACT_WRITE_FAILED, ARTIFACT_PERMISSION_UNVERIFIED]
+    example:
+      arguments: {action: list, session_id: s_1, filters: {status: ["4xx"], kind: http}, since_seq: 128}
+      result:
+        ok: true
+        data:
+          session_id: s_1
+          tab_id: tab_1
+          records: [{request_id: r_1, seq: 129, method: GET, url: "https://app.test/api/x", status: 404}]
+          next_cursor: null
+          truncated: false
+          network_seq: 129
+
+  page_route:
+    title: "Route rules"
+    description: >-
+      add/list/remove/clear allow|block|fulfill|redirect|header|delay rules.
+      Precedence is priority then insertion; scopes are isolated and audited.
+      Credential headers are refused; private redirect targets are blocked.
+    input:
+      type: object
+      additionalProperties: false
+      required: [action, session_id]
+      properties:
+        action: {type: string, enum: [add, list, remove, clear]}
+        session_id: {type: string}
+        rule:
+          type: object
+          description: "add only; id, match{url_glob,url_regex,method,resource_type,frame_id}, mode, priority, scope, persist, status, headers, body, to, delay_ms"
+        scope: {type: string, enum: [tab, session, profile]}
+        persist: {type: boolean, description: "required true with scope=profile"}
+        tab_id: {type: string, maxLength: 256}
+        rule_id: {type: string, maxLength: 64, description: "remove only; 'all' needs scope"}
+    result:
+      type: object
+      properties:
+        session_id: {type: string}
+        tab_id: {type: string}
+        scope: {type: string}
+        rules: {type: array}
+        rule_id: {type: string}
+        removed: {type: integer}
+        cleared: {type: integer}
+        accepted: {type: boolean}
+    errors: [TOOL_ACTION_INVALID, TOOL_DISABLED, SESSION_NOT_FOUND, SCHEMA_INVALID, ROUTE_NOT_FOUND, ROUTE_DUPLICATE, ROUTE_SCOPE_INVALID, ROUTE_HEADER_FORBIDDEN, ORIGIN_NOT_ALLOWED, POLICY_BLOCKED, LIMIT_EXCEEDED]
+    example:
+      arguments: {action: add, session_id: s_1, rule: {id: r_1, match: {url_glob: "*/analytics*"}, mode: block}}
+      result:
+        ok: true
+        data: {id: r_1, mode: block, scope: tab, persist: false, accepted: true}
+
+  page_ws:
+    title: "WebSocket and SSE streams"
+    description: >-
+      connections/frames/send/close. Frame payloads are complete and paged
+      (ADR 0060); SSE has no send. send forwards the frame through the routed
+      WebSocket and records it only when the wire accepted it (transmitted=true,
+      delivery=transmitted, transport=browser_route); close forwards the close
+      and reports socket_closed only when the engine accepted it. Without a
+      routed handle the write fails with NETWORK_TRANSMIT_UNAVAILABLE, never a
+      local-only frame (ADR 0067). An SSE response is captured through CDP
+      Network.eventSourceMessageReceived (ADR 0068): the connection reports
+      capture=available only after a verified 1:1 URL+mime link inside the 2 s
+      observation window, otherwise capture=unavailable with a named reason
+      (awaiting_correlation, no_event_observed, correlation_ambiguous,
+      cdp_unavailable, capture_detached, no_event_source_producer); a CDP offer
+      that never finds a record is counted internally as missing, never named
+      as a reason; an event that races the link is replayed in arrival order;
+      the CDPSession close event closes as capture_detached; no event is
+      fabricated.
+    input:
+      type: object
+      additionalProperties: false
+      required: [action, session_id]
+      properties:
+        action: {type: string, enum: [connections, frames, send, close]}
+        session_id: {type: string}
+        connection_id: {type: string, description: "frames/send/close"}
+        kind: {type: string, enum: [ws, sse]}
+        since_seq: {type: integer, minimum: 0}
+        limit: {type: integer, minimum: 1, maximum: 1000}
+        include_payload: {type: boolean, default: true}
+        payload_limit: {type: integer, minimum: 1, maximum: 1048576}
+        payload_offset: {type: integer, minimum: 0}
+        text: {type: string, maxLength: 1048576, description: "send: exactly one of text/base64"}
+        base64: {type: string, description: "send: exactly one of text/base64"}
+        opcode: {type: string, enum: [text, binary]}
+        code: {type: integer, minimum: 1000, maximum: 4999, default: 1000}
+        reason: {type: string, maxLength: 123}
+    result:
+      type: object
+      properties:
+        session_id: {type: string}
+        connection_id: {type: string}
+        kind: {type: string}
+        status: {type: integer}
+        closed: {type: boolean}
+        already_closed: {type: boolean}
+        code: {type: integer}
+        reason: {type: string}
+        count: {type: integer}
+        connections: {type: array}
+        frames: {type: array, description: "frame rows: seq, uid, wire, direction, opcode, bytes, at_ms, event, id, payload, payload_cap_exceeded"}
+        events: {type: array, description: "SSE event index; empty while no event was captured"}
+        capture: {type: string, enum: [available, unavailable]}
+        capture_reason: {type: [string, "null"]}
+        dropped: {type: integer}
+        truncated: {type: boolean}
+        has_more: {type: boolean, description: "more frames exist after this page (next_since_seq continues)"}
+        next_since_seq: {type: integer}
+        frame_seq: {type: integer}
+        opcode: {type: string}
+        bytes: {type: integer}
+        recorded: {type: boolean, description: "the frame/close state is stored"}
+        transmitted: {type: boolean, description: "true when the routed socket accepted the frame (ADR 0067)"}
+        socket_closed: {type: boolean, description: "true when the engine accepted the socket close (ADR 0067)"}
+        delivery: {type: string, enum: [transmitted, socket_closed, socket_already_closed]}
+        transport: {type: string, enum: [browser_route, observe]}
+    errors: [TOOL_ACTION_INVALID, TOOL_DISABLED, SESSION_NOT_FOUND, SCHEMA_INVALID, LIMIT_EXCEEDED, NETWORK_STREAM_NOT_FOUND, NETWORK_STREAM_CLOSED, NETWORK_TRANSMIT_UNAVAILABLE]
+    example:
+      arguments: {action: send, session_id: s_1, connection_id: c_1, text: ping}
+      result:
+        ok: true
+        data: {session_id: s_1, connection_id: c_1, frame_seq: 7, opcode: text, bytes: 4, recorded: true, transmitted: true, socket_closed: false, delivery: transmitted, transport: browser_route}
+
+  page_transport:
+    title: "Proxy, mTLS and HTTP auth"
+    description: >-
+      status/set_proxy/clear_proxy/set_client_cert/set_basic_auth/clear_basic_auth.
+      Status returns resolved values (ADR 0060); key material stays a key_ref.
+      TLS verification cannot be disabled; proxy failure never silently goes direct.
+    input:
+      type: object
+      additionalProperties: false
+      required: [action, session_id]
+      properties:
+        action: {type: string, enum: [status, set_proxy, clear_proxy, set_client_cert, set_basic_auth, clear_basic_auth]}
+        session_id: {type: string}
+        proxy:
+          type: object
+          description: "set_proxy; server=scheme://host[:port], optional username/password/password_ref/bypass/fallback_direct/pac_url"
+        cert:
+          type: object
+          description: "set_client_cert; cert, key_ref, optional ca_bundle (jailed paths)"
+        auth:
+          type: object
+          description: "set_basic_auth; origin, username, password or password_ref, scheme=basic"
+        origin: {type: string, description: "clear_basic_auth; exact origin or 'all'"}
+    result:
+      type: object
+      properties:
+        scope: {type: string}
+        profile_id: {type: string}
+        session_id: {type: string}
+        proxy: {type: [object, "null"]}
+        tls: {type: object}
+        basic_auth: {type: object}
+        politeness: {type: object}
+        robots: {type: object}
+        apply: {type: object}
+        cleared: {type: integer}
+    errors: [TOOL_ACTION_INVALID, TOOL_DISABLED, SESSION_NOT_FOUND, SCHEMA_INVALID, LIMIT_EXCEEDED, POLICY_BLOCKED, PROXY_UNAVAILABLE, TLS_CLIENT_CERT_INVALID, HTTP_AUTH_UNSUPPORTED, RATE_LIMITED, ROBOTS_DISALLOWED, ARTIFACT_PERMISSION_UNVERIFIED]
+    example:
+      arguments: {action: status, session_id: s_1}
+      result:
+        ok: true
+        data: {scope: browser_context, proxy: null, tls: {verify: true, min_version: TLSv1.2}, basic_auth: {}}
+
+  page_capture:
+    title: "Browser downloads in a quarantine jail"
+    description: >-
+      downloads/download_save/download_delete/download_policy over browser-initiated
+      downloads only: no URL to fetch, no filesystem path input, no open/execute/upload.
+      The tool returns complete agent-visible values; audit, trace and evidence stay
+      value-free (ADR 0060/0072).
+    input:
+      type: object
+      additionalProperties: false
+      required: [action, session_id]
+      properties:
+        action:
+          type: string
+          enum: [downloads, download_save, download_delete, download_policy]
+        session_id: {type: string}
+        state:
+          oneOf:
+            - {type: string, enum: [observed, in_progress, completed, blocked, failed, canceled, saving, saved, deleted, expired, discarded]}
+            - {type: array, items: {type: string, enum: [observed, in_progress, completed, blocked, failed, canceled, saving, saved, deleted, expired, discarded]}}
+          description: "downloads: exact state filter (single value or list)"
+        since_seq: {type: integer, minimum: 0, description: "downloads: only records with seq > since_seq"}
+        limit: {type: integer, minimum: 1, maximum: 200, default: 50}
+        cursor: {type: string}
+        download_id: {type: string}
+        name: {type: string, maxLength: 180, description: "download_save: strict safe leaf; >180 is SCHEMA_INVALID"}
+        overwrite: {type: boolean, default: false}
+        all: {type: boolean, default: false, description: "download_delete: exactly one of download_id/all=true"}
+    result:
+      type: object
+      properties:
+        downloads:
+          type: array
+          items: {type: object}
+        count: {type: integer, minimum: 0}
+        next_cursor: {type: [string, "null"]}
+        has_more: {type: boolean}
+        policy: {type: object}
+        download_id: {type: string}
+        state: {type: string}
+        filename: {type: [string, "null"]}
+        path: {type: [string, "null"]}
+        bytes: {type: integer, minimum: 0}
+        sha256: {type: string}
+        mime: {type: [string, "null"]}
+        already_saved: {type: boolean}
+        quarantine: {const: true}
+        auto_open: {const: false}
+        upload: {const: false}
+        execute: {const: false}
+        security: {type: object}
+        deleted: {type: boolean}
+        files_deleted: {type: integer, minimum: 0}
+        bytes_freed: {type: integer, minimum: 0}
+        truncated: {type: boolean, description: "download_delete(all=true): the max_files bound stopped the pass"}
+        remaining: {type: [integer, "null"], minimum: 0, description: "published leaves left after a truncated profile pass"}
+        already_deleted: {type: boolean}
+        enabled: {type: boolean}
+        root: {type: string}
+        max_bytes: {type: integer}
+        max_files: {type: integer}
+        quota_bytes: {type: integer}
+        retention_ms: {type: integer}
+        staging_ttl_ms: {type: integer}
+        staging_mode: {type: string, enum: [persistent, engine_temp]}
+        engine_temp_outside_jail: {type: boolean}
+        extensions: {const: any}
+        used_files: {type: integer, minimum: 0}
+        used_bytes: {type: integer, minimum: 0}
+        staging_bytes: {type: integer, minimum: 0}
+        diagnostics: {type: object}
+    errors: [TOOL_ACTION_INVALID, TOOL_DISABLED, SESSION_NOT_FOUND, SESSION_EXPIRED, SCHEMA_INVALID, LIMIT_EXCEEDED, CURSOR_INVALID, CONFIG_INVALID, DOWNLOAD_BLOCKED, DOWNLOAD_NOT_FOUND, DOWNLOAD_NOT_READY, DOWNLOAD_TOO_LARGE, DOWNLOAD_LIMIT, DOWNLOAD_PATH_INVALID, DOWNLOAD_SAVE_FAILED, ARTIFACT_PERMISSION_UNVERIFIED]
+    example:
+      arguments: {action: downloads, session_id: s_1, state: [completed], limit: 20}
+      result:
+        ok: true
+        data:
+          downloads: [{download_id: d_1a2b3c4d, seq: 8, state: completed, suggested_filename: report.zip, url: "https://example.test/files/report.zip", bytes: 4096, path: null}]
+          count: 1
+          next_cursor: null
+          has_more: false
+          policy: {enabled: true, max_bytes: 1073741824, max_files: 100, quota_bytes: 4294967296, retention_ms: 604800000, used_files: 0, used_bytes: 0}
+
+  page_meta:
+    title: "Health and audit history"
+    description: "Readiness/health snapshot or the bounded audit ring."
+    input:
+      type: object
+      properties:
+        mode: {type: string, enum: [health, history], default: health}
+    result:
+      type: object
+      properties:
+        sessions: {type: array}
+        degraded: {type: boolean}
+        history: {type: array}
+    errors: [TOOL_ACTION_INVALID]
+    example:
+      arguments: {mode: health}
+      result:
+        ok: true
+        data: {sessions: [], degraded: false}
+
+  page_capabilities:
+    title: "Enabled tools and profiles"
+    description: "Toolset, sorted tool names, capability groups and core/state/network/capture/full profile counts."
+    input: {type: object}
+    result:
+      type: object
+      required: [toolset, tools, groups, profiles]
+      properties:
+        toolset: {type: string}
+        tools: {type: array, items: {type: string}}
+        groups: {type: object}
+        profiles: {type: object}
+        help: {type: string}
+    errors: []
+    example:
+      arguments: {}
+      result:
+        ok: true
+        data:
+          toolset: core
+          tools: [page_act, page_capabilities, page_collect, page_extract, page_foreach, page_handoff, page_invoke, page_job, page_meta, page_nav, page_read, page_reconcile, page_session, page_tabs, page_task, page_wait_for]
+          groups: {lifecycle: [page_handoff, page_session, page_tabs]}
+          profiles: {core: 16, state: 19, network: 23, capture: 24, capture_target: 26, full: 30, full_implemented: 24, state_status: IMPLEMENTED, network_status: IMPLEMENTED, capture_status: PARTIAL, full_status: INVESTIGATE}

@@ -1,0 +1,5 @@
+FAIL  FOCUS    coverage-critical-100              tion.py             66      0     12      0   100%
+src\pagehand\domain\profile.py                       50      0     16      0   100%
+src\pagehand\domain\redac
+SUMMARY pass=0 fail=1 skip=0 total=1
+  FOCUS: pass=0 fail=1 skip=0

@@ -1,0 +1,536 @@
+# Evidence — PageHand
+
+> **SUPERSEDED (2026-11-26).** This rendered snapshot is historical. The current evidence is
+> `reports/evidence.md`; do not read this file as the live M4 status (its M4-BODY-FIX claim,
+> the 104/35/139 counter and the 1274-test line are stale).
+
+**Status:** M4-BODY-FIX · **Standard:** Mawyxx Prime V7.0 · **Tier:** PRIME+ · **Checker:** FULL (139 registered)
+
+> No milestone is done without `prime_check` exit 0 and a filled evidence block.
+
+## PRIME_CHECK
+
+```
+command: python -m scripts.prime_check
+exit: 0
+mode: FULL
+counter: 104 pass / 35 skipped / 139 registered
+strict: exit 0 (no non-N/A skip)
+tests: 1274 passed / 10 skipped / 1284 collected
+real_browser_smoke: 10/10 passed (PAGEHAND_BROWSER_SMOKE=1)
+```
+
+## COVERAGE
+
+```
+run: coverage run --branch
+critical: 100% line+branch on the EXACT critical_scope from prime_check.config.yaml (94 files; 95 before
+  ports/network.py was removed as declarations-only, per M4-INGEST-FIX finding 9):
+  auth/session/trust: domain/auth.py, application/auth.py, interfaces/mcp/tools.py,
+                      interfaces/mcp/extract_tool.py, application/session.py
+  FSM/lifecycle:      domain/job.py, domain/task.py, domain/invoke.py,
+                      application/job.py, application/task.py
+  parsers/bounds:     domain/actions.py, domain/action_fields.py, domain/extraction*.py,
+                      domain/coerce.py, domain/regex.py, domain/bounds.py,
+                      domain/errors.py, application/extract*.py
+  secrecy/security:   domain/redact.py, domain/safety.py, domain/signature.py,
+                      adapters/fs/artifacts.py
+  dispatch state:     application/action.py, application/act_batch.py,
+                      application/act_dispatch.py, application/act_exec.py,
+                      application/act_helpers.py, application/act_result.py,
+                      application/invoke_service.py, application/task_sweep.py,
+                      application/collect.py
+  idempotency/isolation: application/idempotency.py, application/dispatch.py,
+                      application/cache.py, application/job_store.py,
+                      application/task_store.py, application/reconcile.py
+  M3-FIX1 additions: application/handoff*.py, secrets.py, bundles.py,
+                      bundle_support.py, storage*.py, adapters/crypto/backends.py,
+                      adapters/sqlite/*.py, domain/secret.py (masking owner)
+  M3-FIX3 additions: domain/config_guard.py, application/envelope.py, state_reload.py
+  M3-FIX4 additions: domain/redact.py query deny-list, application/profile_rotation.py,
+                      application/bundle_support.py import guard, interfaces/mcp/tools.py meta
+                      from cleaned data, adapters/playwright/{state,driver}.py opaque/teardown
+  M3 profiles/keys:  domain/profile.py, domain/keys.py, application/profiles.py,
+                      application/keys.py, adapters/crypto/aead.py
+  M3-S4 handoff/egress: domain/handoff.py, domain/egress.py, domain/auth_epoch.py,
+                      domain/dispatch.py, application/egress.py
+  M3 state/checkpoint/lease: domain/state.py, domain/checkpoint.py, domain/lease.py,
+                      application/state.py, application/checkpoint.py, application/leases.py
+  M4 network:        domain/network.py, network_ingest.py, network_filter.py, network_page.py,
+                      network_body.py, adapters/fs/network_bodies.py,
+                      adapters/memory/network.py, application/network.py, network_views.py,
+                      adapters/playwright/recorder.py (ports/network.py is declarations-only and
+                      now measured in rest scope, not claimed at 100%)
+rest: 91.88% line+branch = runtime_scope minus critical_scope (checker subtracts, no second list; line 93.05%)
+combined runtime total: 96.66% (ratchet baseline 95.87; precise JSON)
+diff: N/A(no git baseline)
+exclusions: none; coverage omit/include is empty on greenfield (exclude-honesty-gate)
+act_result: 45 stmts / 8 branches / 100% — the `events is None` branch is executed by
+            test_record_action_without_event_sink_is_a_silent_noop.
+state/checkpoint/lease: 739 stmts / 208 branches / 100% (T-210…T-225, T-300…T-324,
+            T-386…T-397, T-393/T-394 locked).
+```
+
+## TAXONOMY
+
+```
+APPLIED: unit, integration, contract, negative, state_transition (profile + session phase
+         graph), concurrency, idempotency (checkpoint seq + attach), boundary, security
+         (path jail + upload jail + nav scheme + ReDoS + AAD/tamper), observability (error
+         ids), property, TTL (lease expiry via FakeClock), crash-recovery (failed write keeps
+         seq), soak (fake-clock 24 h rebuild)
+SKIPPED(ADR/N-A): browser E2E (10 real_browser smoke tests behind PAGEHAND_BROWSER_SMOKE=1;
+                  10 skipped in this run, green 10/10 when enabled),
+                  load/soak measurement (ADR 0037, sunset M8)
+```
+
+## M3-S4 EVIDENCE
+
+```
+handoff: request(wait=true) terminal-only; attach/status/cancel; detached + result_ttl;
+         handoff token fragment-only; resume token console-only/single-use; lease pinned;
+         tests/unit/test_m3_handoff.py + test_m3_handoff_admin.py (T-625…T-630)
+egress:  http/https only; userinfo denied; every A/AAAA checked; loopback/private/
+         link-local/ULA/metadata denied; DNS failure closed; tests/unit/test_m3_egress.py
+redact:  query + fragment code/state/SAMLResponse/access_token/id_token/refresh_token;
+         trace/events/nav/observe/errors/handoff snapshot; tests/unit/test_m3_redaction.py
+auth:    profile auth_epoch + checkpoint epoch; AUTH_STALE then AUTH_CONFLICT; rotating
+         clone refused; tests/unit/test_m3_auth_rotation.py
+dispatch: dispatch_log key/digest/status only; partial unique index; restart replay
+         EXISTING; released tombstone -> not_applied; test_m3_dispatch_sqlite.py
+gates:   session-token, trust-pipeline, ssrf, path-escape, coverage-critical-100,
+         coverage-ratchet, decision-log, FULL + --strict
+adrs:    docs/adr/0049-m3-handoff-fsm-tokens.md, docs/adr/0050-m3-egress-redaction-auth-epoch-dispatch.md
+locks:   design/TDD-LOCK-M3.md extended T-625…T-632; reports/tdd-lock-m3.sha256 refreshed
+```
+
+## M3-FIX4 EVIDENCE
+
+```
+wire:    meta is derived from the cleaned payload (url/final_url/navigation); the oracle
+         inspects json.dumps(result.to_dict()) for read observe/snapshot, act, invoke, nav
+         (test_m3_fix4_redaction.py). Query masking uses is_sensitive + explicit OAuth/SAML
+         keys: accessToken/user_token/refreshToken/client_secret/SAMLResponse/assertion/ticket.
+rotate:  live session -> PROFILE_BUSY; otherwise the persistent home is removed BEFORE the
+         epoch save (persistent_home_cleared). OSError -> STATE_WRITE_FAILED with epoch 0.
+         Fake oracles: test_rotate_auth_wipes_the_persistent_home,
+         test_rotate_auth_aborts_when_the_home_cannot_be_cleared. Real browser:
+         test_real_persistent_rotation_revokes_cookies (cookie absent after rotate+restart).
+import:  BundleService.assert_importable covers page_storage(state_import) AND
+         page_profile(import): PROFILE_BUSY unless allow_persisted. The imported checkpoint
+         uses allocate_seq(stored, live); oracle 2 -> 11 -> 12 (test_m3_fix4_import.py).
+args:    unknown keys rejected on page_wait_for/page_tabs/page_meta/page_capabilities/
+         page_job/page_task/page_profile; documented keys still accepted
+         (test_m3_fix4_args.py). Already strict: page_session/page_nav/page_read/page_act/
+         page_storage/page_handoff. Not strict: page_invoke/page_extract/page_foreach/
+         page_collect/page_reconcile (no claim made here).
+runtime: about:blank/data: origins skip sessionStorage/IDB/caches probes; App.close no
+         longer raises for a fresh blank page. Real browser:
+         test_real_fresh_blank_close_is_clean (seq 1 recoverable after close).
+         PlaywrightDriver.close closes context -> browser -> playwright (persistent mode
+         context only) and is idempotent. FakePage.reload applies pending localStorage;
+         TOOLS["page_profile"] names rotate_auth.
+gates:   ruff · mypy(src+scripts) · pytest 1162/10/1172 (M3-FIX4 run) · real smoke 10/10 · FULL · --strict
+adr:     docs/adr/0057-m3-fix4-rotation-revocation-import-guard.md
+lock:    design/TDD-LOCK-M3-FIX4.md (F4-401…F4-412)
+```
+
+## SKIP_REASONS
+
+```
+skip_reasons:
+  no_IaC: [iac-scan-gate, docker-security, compose-security, prod-config, tls-min-version]
+  no_FFI: [ffi-safety-gate, cert-forbidden-gate, clang-tidy/cppcheck/clippy-deny]
+  no_UI: [e2e-ui]
+  no_auth: [zta-matrix-gate, idor-ownership-gate, security-headers-gate, cors-csrf-gate]
+  no_HTTP: [route-matrix-gate, rate-limit-gate]
+  no_DB: [lock-order-gate, backfill-gate, query-hygiene-gate]
+  no_git: [coverage-diff-100, blast-radius-gate]
+  no_multi_entry: [inbound-port-gate]
+  no_plugins: [plugin-boundary-gate]
+  no_metrics: [metrics-cardinality-gate, log-sampling-gate]
+  no_breaker: [breaker-config-gate]
+  no_SLO: [error-budget-gate]
+  no_webhook: [webhook-signature-gate]
+  no_notifications: [notification-safety-gate]
+  no_load: [load-test-gate]
+  no_graphql: [graphql-hygiene-gate]
+  no_search: [search-hygiene-gate]
+  no_i18n: [i18n-gate]
+  no_PCI: [pci-gate]
+  M8: [gitleaks-history, mutation-critical]
+```
+
+## SURFACE
+
+```
+ports constructed: 25/25
+ports called: 25/25
+adapters outside composition: 0
+tools: core=16, state=19 implemented; network=23 and full=30 are design targets (M4, ADR 0059; AC-043 UNMET)
+contract: docs/API-M2.md + openapi/mcp-tools.yaml; 16/16 names, groups partition, 6 groups
+tool args/results/errors/examples: present for all 16 (spec-parity-gate)
+trust boundary: one aspect for page_act/page_collect/page_extract/page_foreach/page_invoke/page_task/page_job
+  page_read is intentionally ungated (observation primitive; T-209 idle watch no work, ADR 0042)
+  re-checked before every action/item by signature; frames/attributes/title/alt/class included
+upload: jailed to PAGEHAND_UPLOAD_ROOT + extension allowlist + size cap
+navigation: scheme allowlist http/https/data:text/html/about:blank (file/javascript rejected)
+isolation: page_reconcile requires session_id + owning session; task/job purged on close
+action DSL: ACTION_KEYS allowlist; RESERVED_KEYS (button/count/modifiers/x/y/delta_x/to/
+  prompt_text/secret_ref/secret_handle/extract) rejected with TOOL_ACTION_INVALID pre-claim;
+  dialog.value allowlist accept|dismiss; click accepts ready=load|interactive|complete
+profiles: profile_name/profile_id resolution; PROFILE_BUSY{session_id,attachable}; attach lease;
+  derived status active|created|suspended (no persisted active); audited force delete
+keys: keyring -> encrypted_file -> dev env (prod panic) -> KEY_BACKEND_UNAVAILABLE; AES-256-GCM;
+  per-profile DEK wrapped; rotate rewraps only; AAD excludes key_id
+sqlite: migration 001 + schema_migrations checksum; WAL/FULL/FK/busy_timeout; 0600/0700;
+  profile_state is ciphertext-only; newer user_version -> DB_SCHEMA_UNSUPPORTED
+state: storage_state cookies+localStorage; sessionStorage live-only (never persisted);
+  IDB/CacheStorage carrier=persistent|unsupported; bounds 2000 keys/1 MB value/1000 names;
+  zlib(PHZ1)+AES-256-GCM(state_aad); live-wins merge with deletion propagation;
+  STORAGE_TOO_LARGE{breakdown}; explicit prune; STATE_CORRUPT on tamper/AAD
+checkpoint: pure 10-action/60 s policy + explicit tick; seq monotonic; failed write keeps n-1;
+  recover last_url/tabs/lag warning; consistent=in_flight==0; idle suspend/resume;
+  max_lifetime=0 default with recoverable SESSION_EXPIRED when configured
+leases: many read/one write; TTL 60 s/30 s (cap 5 min); heartbeat; SESSION_LEASED{owner,
+  expires_at}; audited force; in-flight pin returns SESSION_BUSY
+persistent: per-profile dir 0700, jailed; ephemeral + existing persistent dir -> CONFIG_INVALID
+state-tools: Toolset.STATE adds page_profile/page_storage/page_secret (core stays 16; state 19);
+  disabled -> TOOL_DISABLED{group,hint}; server registers enabled names only
+profiles: ensure/get/list(limit<=200,offset)/archive/delete(force audited)/clone/rotate_key;
+  archived never auto-deleted; deleted hidden; live delete refused without force
+bundles: PHB1 + salt + value-free manifest + AES-256-GCM; key = scrypt(passphrase_ref);
+  manifest is AAD; 0600 jail; merge=union, replace=authoritative; no master key; one write
+storage-tools: cookie_* / storage_* (local persisted, session live-only) / idb_* / cache_*;
+  ephemeral IDB -> IDB_EXPORT_UNSUPPORTED; budget -> STORAGE_TOO_LARGE{breakdown}
+secrets: memory-only handle from env/file ref (never an argument); TTL<=1h; single use;
+  allowed_origins exact + allowed_fields; mismatch -> SECRET_ORIGIN_MISMATCH + metadata audit;
+  zeroized on use/revoke/expiry; value absent from audit/trace/DB/result
+```
+
+## SECRETS
+
+```
+gitleaks-history: SKIPPED(no gitleaks binary; ADR 0039, sunset M8)
+no-secrets: GREEN
+channel-secret-gate: GREEN
+PAGEHAND_MASTER_KEY: read only when PAGEHAND_KEY_BACKEND != none; seals the key file and
+  enables the dev env backend. Dev keys are refused in production/staging.
+```
+
+## PERF
+
+```
+P-200..P-205: N/A(deferred-perf, ADR 0037/0034, sunset M8) — no measured claim.
+structural oracle: test_p204_batch_act_one_extract_100_actions proves 100 actions -> one extract
+                           on the fake fixture; NO wall-clock/p95 number is claimed.
+T-209: N/A(deferred-perf, ADR 0034, sunset M8); behavior oracle test_watch_idle_does_no_work
+perf-budget-gate maps every P-id to a test or an explicit deferral ADR.
+```
+
+## ARTIFACTS
+
+```
+path: runtime/artifacts (configurable PAGEHAND_ARTIFACT_ROOT)
+size: 8 MB cap; manifest {path,bytes,sha256,rows}
+mode: 0600
+retention: artifact_retention_ms (default 7 days) via ArtifactService.purge on App.close
+deletion: ArtifactService.delete(name); artifact rows pass redact.apply (secret-shaped keys)
+PII: inventory in design/SECURITY-M2.md; non-secret PII may remain in an artifact (ADR 0038)
+runbook: docs/RUNBOOK-M2.md §4 (manual purge/delete commands)
+```
+
+## §3.4 EVIDENCE KEYS
+
+```
+tier: PRIME
+adoption_mode: greenfield
+stack: python
+prime_check: exit 0
+checker_maturity: full
+steps_registered: 139
+steps_green: 104
+steps_skipped: 35
+coverage_critical: 100.00% (line+branch; 94 files; ports/network.py removed as declarations-only and measured in rest scope)
+coverage_rest: 91.88% (line+branch; runtime_scope minus critical_scope; line 93.05%; combined runtime 96.66%)
+coverage_delta_vs_main: N/A(no git baseline)
+perf: P-200..P-205 N/A(deferred-perf, ADR 0037/0034, sunset M8); no p95 claimed
+taxonomy_families: unit=APPLIED · integration=APPLIED · contract=APPLIED · negative=APPLIED · access_control=APPLIED · security=APPLIED(crypto/key backend) · state_transition=APPLIED(profile lifecycle) · concurrency=APPLIED · idempotency=APPLIED · boundary=APPLIED · property=APPLIED · soak=APPLIED(fake-clock 24h rebuild) · performance=APPLIED(call-count/bytes; timing deferred)
+contract_surface: outbound=APPLIED:ports(25) · inbound=APPLIED:MCP router · api=APPLIED:19 tools + openapi · events=APPLIED:trace/events
+acceptance_criteria: AC-043=UNMET(full=30 INVESTIGATE; network 4 tools design-only; ADR 0031/0047/0059) · AC-023/024/025/026/027 mapped in TDD-LOCK-M3 · all other ACs have oracles in ARCH-pagehand.md
+error_split: expected=named Err · unexpected=ToolRouter boundary handler
+parameter_bounds: APPLIED:param-bounds-gate (timeout/batch/resume/cursor/action fields/profile name)
+atomicity: APPLIED:dispatch claim/release/commit + unique profile name + one DEK row + migration transaction
+dep_isolation: APPLIED:dep-isolation-gate (no external service in hot read path; keyring is cold/probed)
+config_guard: APPLIED:prod-guard-gate + dev-key prod refusal
+spec_parity: APPLIED:core=16/16, state=19/19, groups partition, openapi=19, full=30 UNMET(AC-043)
+reasoning: docs/reasoning/2026-11-09-M3-FIX4.md
+adversarial: docs/reviews/2026-11-09-M3-FIX4.md
+decisions_logged: docs/adr/0061-m4-crash-interrupted-deferral.md, docs/adr/0057-m3-fix4-rotation-revocation-import-guard.md, docs/adr/0043-m3-sqlite-schema-ciphertext.md, docs/adr/0044-m3-key-backend-aad-rotation.md, docs/adr/0045-m3-state-vault-merge-carrier.md, docs/adr/0046-m3-checkpoint-lease-idle.md, docs/adr/0047-m3-state-toolset-bundles.md, docs/adr/0048-m3-secret-handles-origin.md, docs/adr/0041-m2-explicit-dispatch-state.md, docs/adr/0042-page-read-ungated.md, docs/adr/0037-m2-perf-deferral.md, docs/adr/0038-artifact-pii-retention.md, docs/adr/0039-gitleaks-history-skip.md, docs/adr/0040-mutation-critical-skip.md
+secure_continuum: APPLIED:ci-harden(pinned SHA), channel-secret(no secrets), upload-safety, ssrf
+trust_pipeline: APPLIED:auth gate, session isolation, profile-id scoping, attach lease, upload path, nav scheme, mass-assign, action allowlist, dialog value allowlist
+cross_cutting: APPLIED:auth gate + per-page recheck (one aspect) · N/A(rate limit, HTTP headers: stdio MCP)
+live_surface: APPLIED:live-surface-gate (ports live=25)
+no_swallow: APPLIED:no-swallow-gate
+checker_integrity: APPLIED:checker-integrity-gate
+behavior_ssot: APPLIED:behavior-ssot-gate
+blast_radius: capabilities=[mcp-surface, act, extract, task, job, artifacts, profiles, keys, durable-store, state, checkpoint, leases] files=[src/pagehand/**, tests/**, design/**, docs/**, openapi/**, reports/**, prime_check.config.yaml]
+subagents: Builder(M4-BODY-FIX) ✓ · Guardian(M4-NET2a/NET2b + M4-BODY-FIX findings) → fix-until-green
+changed_files: M4-BODY-FIX src/pagehand/adapters/playwright/{network_map,recorder,recorder_tasks,socket_bridge}.py; src/pagehand/application/network_ingest.py; src/pagehand/domain/{bounds,network,network_ingest,network_ingest_types}.py; src/pagehand/ports/network.py; scripts/prime_check.py; docs/NETWORK.md; design/ARCH-M4.md; tests/unit/test_m4_playwright_bridge.py; tests/unit/test_m4_net_ingest.py; reports/evidence.md. No frozen lock edits; no export/routes/streams API/transport/MCP.
+tests_added: 1284 collected total (1274 pass / 10 browser-smoke skip); M4-BODY-FIX adds decoded-vs-encoded body capture (gzip encoded 10/decoded 100 stored, reported-zero/unknown stored, decoded>cap truncated), request-at-start visibility with status=null, failed POST body retention, start navigation/tab attribution, request-buffer unavailable honesty, ordered-header enrichment without a second fact, frame at/above cap (capped/dropped not failure), absolute 512 KiB frame ceiling, and synchronous request-ingest failure accounting
+uncovered: NONE in critical_scope. Disclosed rest-scope residuals (not critical, not hidden): network_map 87.05%, socket_bridge 82.52%, recorder_tasks 87.34%
+risks: perf timing unmeasured until M8 (ADR 0037); artifacts may contain non-secret PII until retention (ADR 0038); durable profile/state are opt-in; handoff pause/auth-epoch producers remain S4 and IDB export S5; leases are in-process (TTL reclaims after a crash); dev env key is forbidden in prod; bundle passphrase is an operator secret
+rollback: no git in this workspace — restore the listed files (RUNBOOK-M2.md §5/§9/§10), delete runtime/pagehand.db + runtime/profiles if the new state must not be kept, restore the key file, then re-run ruff/mypy/pytest/prime_check/--strict
+durability: sqlite (profile_state ciphertext-only; 24 h rebuild proven by T-404 with FakeClock + same db_path)
+standards: owasp=A03,A06,A08,A09,A10 · cwe=20,22,78,89,94,200,259,269,326,327,362,434,476,532,829,863,915,918,1104 · asvs=V3,V5,V7 · iso25010=N/A(no fully green mapped gate) · cisq=Maintainability · cert=N/A(no native)
+data: APPLIED:SQLite migration 001 + schema_migrations + FK/WAL (no plaintext state) · api: APPLIED:19 tools · observability: APPLIED:error ids/audit
+retry: APPLIED:read-only retry budget · concurrency: APPLIED:task one-writer + unique profile ensure
+budgets: N/A(no SLO) · webhook: N/A(no webhook) · upload: APPLIED · privacy: APPLIED(inventory+retention) · notifications: N/A(no outbound) · load: N/A(deferred ADR 0037)
+last_cmd: python -m scripts.prime_check --strict
+m3_fix3: redaction owner extended to href/action + router envelope; rotate_auth refuses live; one seq allocator; localStorage first-goto restore; shared sensitive tokens; central config guard; busy expire; reload_state live/allow_persisted documented + OpenAPI; evidence validates tests/coverage lines; mypy covers scripts
+m3_fix4: meta built from the cleaned payload (wire oracle); query deny-list uses is_sensitive + OAuth/SAML; rotate_auth wipes the persistent home before the epoch (real-browser oracle); both import routes guarded in BundleService with allow_persisted and allocate_seq; opaque about:blank is a no-op storage result; driver closes context/browser/playwright; strict args on 7 more routes; FakePage.reload applies pending localStorage; help names rotate_auth```
+
+## M4-DESIGN — network toolset (design only)
+
+```
+design_only: true
+reasoning: docs/reasoning/2026-11-11-M4-FULL-VALUES.md
+adversarial: docs/reviews/2026-11-11-M4-FULL-VALUES.md
+decisions_logged: docs/adr/0059-network-toolset-split.md, docs/adr/0060-agent-visible-network-values.md
+surface_target: core=16, state=19, network=23, capture=26, trace=27, scenario=29, full=30
+agent_visible: complete headers/bodies/frame payloads/HAR/NDJSON; no *** masking
+network_export: dedicated writer, 0600 path jail, bypasses extraction redactor (ADR 0060)
+operator_artifacts: logs/audit/trace/evidence value-free (SEC-001)
+implemented: openapi=19; page_net/page_route/page_ws/page_transport are not registered
+acceptance_criteria: AC-043=UNMET(full=30 INVESTIGATE; ADR 0031/0047/0059)
+```
+
+## M4-NETCORE EVIDENCE (foundation slice)
+
+```
+scope: records list/get/summary/stats/clear + filter/paging/body capture (no route/stream/
+       transport/export/MCP registration)
+epoch: Session.network_seq is the single owner; navigation ticks it, the recorder accepts
+       the session allocation and never returns a private counter; clear never resets it
+status: explicit status filter never matches status=null; failed_only is additive for a
+       failed record with null or in-range status; failed 500 excluded from 4xx
+clear:  tab-scoped; primary tab idempotent (second clear cleared=0), secondary tab resolved
+       through the recorder, unknown tab -> SESSION_NOT_FOUND{tab_id}
+bodies: request and response page with the same body_limit/body_offset contract; spilled
+       bodies are read with BodyStore.read_range (no whole-artifact read)
+capture: BodyStore.write_stream enforces the cap while streaming; FsBodyStore verifies
+       length+sha256 once per (path, size, mtime_ns) and read_range then seeks/reads only
+       [offset, offset+limit); a failed chmod leaves no .bin target
+m4-fix2: 64 MB paged at 256 KB is proven byte-counted (one hash pass, then one 256 KB read
+       and one seek per page); request_body gets the same inline/artifact/truncated policy
+       (12 MB spills to the store); NetworkRecorder.release is called from
+       SessionRegistry.close/close_all and the known set is bounded by ring capacity + a
+       64-id evicted window; a known-but-empty secondary clear is success with cleared=0;
+       truncated follows the per-session lost floor, so a fresh navigated session is not
+       "lossy"; record_url_max=8000=SafeRegex.MAX_INPUT and an over-limit URL is a network
+       LIMIT_EXCEEDED; status/method/kind/resource_type/counters/timing/redirect_chain are
+       validated at ingest; list/get/summary/stats/clear snapshot the epoch once;
+       evidence-block no longer self-heals a stale prime-check-full.json
+tests:  tests/unit/test_m4_net_records.py (T-800…T-833, frozen) ·
+        tests/unit/test_m4_net_fixes.py (M4-FIX-P0P1 regressions) ·
+        tests/unit/test_m4_net_coverage.py ·
+        tests/unit/test_m4_net_guardian.py (M4-FIX2 regressions)
+gates:  coverage-critical-100 (94 files) · param-bounds · path-escape · live-surface ·
+        websocket-lifecycle (browser bridge) · behavior-ssot · FULL --strict
+```
+
+## M4-NET2a/NET2b EVIDENCE (ingest + Playwright bridge)
+
+```
+scope: application.network_ingest (request/response/failure/stream lifecycle) +
+       adapters.playwright.{recorder,recorder_tasks,network_map,socket_bridge} +
+       adapters.memory.network durable mirror. No export/routes/streams API/transport/MCP.
+ordering: the request gate is created before the request task is scheduled
+       (TaskScope.begin -> future) and is settled in finally on success/failure.
+       A response emitted while headers_array() is gated waits, then records
+       status/body/response event after the request lands
+       (test_response_emitted_while_the_request_gate_is_blocked_is_not_dropped;
+       it fails with the previous inert guard, verified by removing begin()).
+duplicate: request_started treats lookup.known as terminal. An evicted or cleared id
+       returns None with no append, no seq tick and no second event
+       (test_evicted_duplicate_request_cannot_resurrect_a_record,
+        test_cleared_duplicate_request_is_terminal). A deliberate recorder-level
+       re-append for a new fact remains allowed and tested
+       (test_recorder_appends_an_evicted_duplicate_id_again), but an ingest duplicate
+       never reaches it.
+streams: per-session map keyed by session_id then connection_id; a frame/close from
+       another session is NETWORK_STREAM_NOT_FOUND; release(session_id) runs from a
+       SessionRegistry close hook; closed tombstones are bounded at 128 per session
+       without dropping live connections
+       (test_cross_session_stream_callbacks_are_rejected,
+        test_release_drops_streams_and_network_binding,
+        test_session_close_hook_releases_stream_ownership,
+        test_closed_stream_tombstones_are_bounded_per_session).
+start:  the record and request event are created synchronously at request start
+       (status=null) from Playwright properties; Request.sizes() is never awaited on
+       the request path, so an in-flight/long-poll request is visible, a failed POST
+       keeps its body, and start tab/navigation attribution survives a later
+       navigation
+       (test_in_flight_request_is_visible_with_status_none_before_any_response,
+        test_failed_post_keeps_its_request_body,
+        test_request_spanning_a_navigation_keeps_its_start_navigation_and_tab).
+bodies: request_body reads post_data_buffer (a property) with the cap applied at
+       storage and an honest unavailable_reason when it cannot be read
+       (test_oversized_request_body_is_capped_at_storage,
+        test_unreadable_request_buffer_is_an_honest_unavailable_body).
+       response_body keeps the wire/transfer size (response_bytes from
+       sizes().responseBodySize or Content-Length) apart from the decoded payload
+       size (response_body_bytes on the record, body_bytes on get); decoded bytes are
+       truncated only above body_artifact_max, so gzip encoded 10/decoded 100 is
+       stored, reported 0 or unknown with a body is stored, and decoded>cap is
+       truncated
+       (test_encoded_size_below_the_decoded_body_is_stored_not_capped,
+        test_reported_zero_with_a_body_is_stored_not_capped,
+        test_unknown_wire_size_with_a_body_is_stored_not_capped,
+        test_response_body_that_exceeds_the_cap_despite_the_report_is_not_sliced,
+        test_body_above_artifact_max_is_not_read_and_reports_capture_cap).
+frames: the configured frame_payload_max (default 64 KiB) is clamped by the absolute
+       512 KiB frame_payload_cap; a cap hit is capped/dropped, not an adapter
+       failure (test_websocket_frame_above_the_payload_cap_is_rejected,
+       test_configured_frame_limit_never_exceeds_the_absolute_cap,
+       test_frame_at_the_cap_is_accepted_and_above_it_is_capped_not_failed).
+headers: ordered duplicate headers enrich the start record in place through
+       request_headers (same record/seq/event)
+       (test_ordered_duplicate_headers_and_values_stay_in_the_record_only,
+        test_request_header_enrichment_keeps_one_record_and_one_event).
+durable: the NDJSON mirror appends a second complete line with the same request_id/seq
+       on update; replay is last-wins by request_id, stated in docs/NETWORK.md §7
+       (test_durable_update_appends_a_second_line_and_last_wins).
+components: request/response availability is per session (network_ingest wired and
+       network_signal bridged are separate keys); a direct EventService with no
+       session keeps the unavailable value (test_network_components_are_per_session,
+       test_components_mark_request_and_response_unavailable).
+waits:  docs/NETWORK.md §6 now states network_idle still uses Playwright and the
+       response condition is not landed; the waits slice owns it.
+ws-gate: websocket-lifecycle-gate is active and AST-based for the browser-side bridge:
+       open→stream_open, frame→stream_frame, close→stream_close, drop_listener cleanup,
+       closed guard, closed/foreign rejection, frame cap clamp and capped/dropped
+       classification; A56 server concerns are N/A(no server WS endpoint), not "no
+       WebSocket" (scripts/prime_check.py check_websocket_lifecycle).
+per-file residuals (rest scope, disclosed not hidden):
+       adapters/playwright/network_map.py    87.05% (18 lines / 12 partial branches:
+         PlaywrightError fallbacks, missing body/header reader, non-bytes paths,
+         libcall guards)
+       adapters/playwright/socket_bridge.py  82.52% (12 lines / 6 partial branches:
+         _drop/_note_error and close failure paths)
+       adapters/playwright/recorder_tasks.py 87.34% (7 lines / 3 partial branches:
+         cancel/close/drain edge paths)
+       100%: application/network_ingest.py, adapters/playwright/recorder.py,
+             domain/network_ingest_types.py, adapters/memory/network.py,
+             ports/network.py (rest scope; no critical claim)
+T-903: line-atomicity is proven (test_t903_started_request_leaves_a_complete_ndjson_line).
+       SUPERSEDED (ADR 0069, M4-RESIDUAL-STEP4): the crash-mid-record half is implemented
+       by the recording supervisor and its real killed-child oracle; the lock no longer
+       carries `deferred: M5`. This rendered snapshot predates that change — see
+       reports/evidence.md M4-RESIDUAL-STEP4 for the current fact.
+gates: coverage-critical-100 (94 files) · coverage-rest-90 · param-bounds ·
+       websocket-lifecycle · behavior-ssot · live-surface · evidence-block · FULL --strict
+```
+
+## NOTES
+
+- M3-S3: `Toolset.STATE` adds `page_profile`/`page_storage`/`page_secret` (core remains
+  16, state 19); `TOOLSET_TOOLS` + router/server filtering return
+  `TOOL_DISABLED{group,hint}` outside the profile. Bundles are passphrase-encrypted with a
+  value-free manifest as AAD and never contain the master key. Secret handles are
+  memory-only, origin/field bound, single use and zeroized; their values are absent from
+  args, audit, trace, snapshots, DB and results. Evidence: `test_m3_toolset`,
+  `test_m3_export`, `test_m3_secrets`, `test_m3_state_tools`, `test_m3_profile_tools`.
+
+- M2-FIX6 (P1 closed): `critical_scope` now lists the complete `act_*` family
+  (`act_batch`, `act_dispatch`, `act_exec`, `act_helpers`, `act_result` + `action`).
+  `test_rest_scope_is_runtime_minus_critical` derives the `act_*.py` set from the
+  filesystem and fails if any module is missing from the critical list, so a new act module
+  cannot be silently excluded.
+- The last uncovered critical branch (`act_result.record_action` with `events is None`) is
+  executed by `test_record_action_without_event_sink_is_a_silent_noop`; `act_result.py` is
+  45 statements / 8 branches / 100%.
+- P2 closed: `ACTION_KEYS` is the single action allowlist; `RESERVED_KEYS` rejects
+  `button/count/modifiers/x/y/delta_x/to/prompt_text/secret_ref/secret_handle/extract` with
+  `TOOL_ACTION_INVALID` before any claim. `docs/ACTION-DSL.md` now matches `ActionSpec`
+  (`type` needs a target; `observe` uses `snapshot`, not `full`; no per-call page budget; no
+  per-action extraction). `test_unimplemented_click_options_are_rejected_not_silently_ignored`
+  proves a right-click request never becomes a left click.
+- P3 closed: `reports/prime-check-full.json/.txt`, `prime-check.json/.txt`,
+  `prime-check-strict.txt` and `coverage-baseline.txt` are regenerated from the live run
+  (99/0/40, 42 ADRs, baseline 95.0). No 91/48 counters remain.
+- API/MCP spec: `docs/API-M2.md` + `openapi/mcp-tools.yaml` document all 16 tools with
+  args/results/errors/examples; `spec-parity-gate` now compares openapi names, `tool_count`,
+  per-tool sections and the API doc against `contract.TOOLS`.
+- HLD: `design/ARCH-M2.md` §Data flow describes revision→cache→delta, the events ring, observe
+  projection, extraction pipeline and task/dispatch/artifact flow; `09-ROADMAP.md` publishes
+  the M2 state and evidence; `08-ADR-MAP.md` maps 0029–0042.
+- Review truth: the 2026-11-07 reasoning/reviews are marked historical with the ADR 0034/0037
+  perf deferral; `docs/reviews/2026-11-08-M2-final.md` answers the 8 adversarial questions
+  with concrete tests/gates.
+- M3-S2: the state vault, merge, checkpoint, idle/lease and 24 h paths are covered by
+  `tests/unit/test_m3_{state,checkpoint,leases}.py` and
+  `tests/integration/test_m3_{state_sqlite,resume_24h}.py`; T-393/T-394 are activated in
+  `design/TDD-LOCK-M3.md` (hash regenerated). `tx-isolation-gate` is now an active gate for
+  the SQLite state write + one-writer lease, not a skip.
+- Runbook: `docs/RUNBOOK-M2.md` covers `page_meta` health, test/gate commands, rollback without
+  git, artifact retention/purge, rotate/revoke and the `durability=process` limits.
+- decision-log-gate parses every ADR (6 fields, OPTIONS>=2, one disposition per option);
+  42 ADRs, all green.
+- coverage denominator uses rglob('*.py'); rest_scope is runtime minus critical and every
+  runtime file must appear in the report.
+- Adapters may attach `dispatched=False` to an error; `_perform` resets the mark so the batch
+  keeps a safe retry, while an ambiguous timeout stays unknown.
+- page_invoke re-checks the auth challenge before submit/click; a pre-dispatch
+  AUTH_REQUIRED releases the claim (nothing is marked unknown).
+- EventCursor.decode rejects non-string and oversized values with CURSOR_INVALID.
+- M2-FIX4: auth evidence is re-derived from a fresh full-page signature (child frames,
+  attributes, rows) before every gated operation and before every batch action/item;
+  a mid-batch challenge aborts with AUTH_REQUIRED. page_read stays ungated by decision.
+- pre-dispatch: POLICY_BLOCKED, LIMIT_EXCEEDED, TOOL_ACTION_INVALID and boundary validation
+  codes release the claim with dispatched=false, never "unknown".
+- standards-map-gate is bidirectional over standards.yaml (claims -> green gates, green
+  security gates -> claimed IDs); unsupported IDs were removed from evidence.
+- `prime_check --evidence` reconfigures stdout to UTF-8, so a cp1251 console cannot crash.
+- ADR 0039/0040 record the gitleaks-history and mutation-critical skips with sunsets.
+- M2-FIX3: critical_scope moved into prime_check.config.yaml and expanded to
+  auth/parsers/FSM/idempotency/isolation; rest coverage now measures all src/pagehand.
+- bounds: ms= waits capped by timeout/max_timeout; batch and resume items capped by
+  Bounds.max_actions; cursor block/char offsets range-checked -> CURSOR_INVALID.
+- auth: one trust-boundary aspect for act/extract/foreach/invoke/task/job.
+- isolation: reconcile requires session_id and matches DispatchRecord.session_id; task/job
+  stores purge on session close (post-close reads are SESSION_NOT_FOUND/TASK_NOT_FOUND).
+- perf: fake p95 claim removed; every PERF-LOCK id is an explicit deferral (ADR 0037).
+- upload/nav: upload path jail + nav scheme allowlist are APPLIED (no hidden N/A).
+- artifacts: retention/purge/delete added; PII inventory + ADR 0038.
+- T-375/AC-043 stay INVESTIGATE/UNMET; spec-parity compares core/full counts and groups.
+- next milestone: M3 durable SQLite for task/schema/dispatch.
+
+## S4 changed files
+
+```
+src/pagehand/domain/handoff.py · domain/egress.py · domain/auth_epoch.py · domain/dispatch.py
+src/pagehand/application/handoff.py · handoff_support.py · handoff_return.py ·
+  handoff_ops.py · handoff_admin.py · handoff_result.py · egress.py
+src/pagehand/application/session.py · leases.py · checkpoint.py · state.py ·
+  dispatch.py · profiles.py · profile_admin.py · bundles.py · bundle_support.py ·
+  navigation.py · plan_exec.py · observe.py · snapshot.py · tabs.py · wait.py
+src/pagehand/ports/handoff.py · tokens.py · timer.py · net.py · dispatch.py
+src/pagehand/adapters/handoff/loopback.py · system/tokens.py · system/dns.py ·
+  system/timer.py · sqlite/dispatch.py · sqlite/migrations/002_dispatch.sql ·
+  003_auth_epoch.sql · sqlite/profiles.py · sqlite/migrate.py
+src/pagehand/config.py · composition.py · composition_services.py · app.py ·
+  interfaces/mcp/{app_protocol,tools,routes,aux_tools,routes_profile,payloads}.py
+design/{ARCH-M3,SECURITY-M3,M3-ERROR-OWNERSHIP,TDD-LOCK-M3} · docs/{STATE,API-M3,TOOLSETS,RUNBOOK-M2}
+openapi/mcp-tools.yaml · prime_check.config.yaml · scripts/prime_check.py
+```
+
+## S4 risks / rollback
+
+```
+risks: process-local handoff/result TTL (M3); native console pixels + origin allowlist
+       deferred to M7/M4; egress resolver active only when I/O or an injected resolver exists
+rollback: restore a pre-S4 database backup (S1 guard refuses a newer user_version) and
+          revert the files above; migrations 002/003 are additive. Handoff tokens are
+          memory-only, so closing the process revokes them. Rotate any exported passphrase.
+```

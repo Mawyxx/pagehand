@@ -1,0 +1,345 @@
+# prime_check — PageHand (FULL registry: 139 gates)
+checker_maturity: full
+ffi_profile: true
+python: "3.12"
+scopes:
+  src: src/pagehand
+  tests: tests
+  scripts: scripts
+  docs: docs
+  reports: reports
+  composition_root: src/pagehand/composition.py
+runtime_scope:
+  - src/pagehand/**
+coverage:
+  critical_line: 100.0
+  critical_branch: 100.0
+  rest_line: 90.0
+  # Ratchet: measured len(_critical_files()) on the current tree. Raising is allowed
+  # only in the same change set that adds the files; lowering needs an ADR with a
+  # reason + sunset. A missing/invalid floor is a FAIL, so scope cannot silently shrink.
+  critical_file_floor: 126
+  # A25 critical_scope: auth/session · FSM · parsers/serialization ·
+  # G-auth/G-sec paths · idempotency/atomicity. The checker reads this list;
+  # it must not hardcode a second, smaller set.
+  critical_scope:
+    # auth / session / trust boundary
+    - src/pagehand/domain/auth.py
+    - src/pagehand/application/auth.py
+    - src/pagehand/interfaces/mcp/tools.py
+    - src/pagehand/interfaces/mcp/extract_tool.py
+    # FSM / lifecycle
+    - src/pagehand/domain/job.py
+    - src/pagehand/domain/task.py
+    - src/pagehand/domain/invoke.py
+    - src/pagehand/application/job.py
+    - src/pagehand/application/task.py
+    - src/pagehand/application/session.py
+    # M3-S2 state / checkpoint / lease (auth/session/FSM/idempotency surfaces)
+    - src/pagehand/domain/state.py
+    - src/pagehand/domain/state_payload.py
+    - src/pagehand/domain/checkpoint.py
+    - src/pagehand/domain/lease.py
+    - src/pagehand/application/state.py
+    - src/pagehand/application/state_reload.py
+    - src/pagehand/application/checkpoint.py
+    - src/pagehand/application/leases.py
+    - src/pagehand/application/session_admin.py
+    # parsers / serialization / bounds
+    - src/pagehand/domain/extraction.py
+    - src/pagehand/domain/extraction_field.py
+    - src/pagehand/domain/extraction_parse.py
+    - src/pagehand/domain/extraction_support.py
+    - src/pagehand/domain/coerce.py
+    - src/pagehand/domain/regex.py
+    - src/pagehand/domain/bounds.py
+    - src/pagehand/domain/errors.py
+    - src/pagehand/application/extract_result.py
+    - src/pagehand/application/extract_rows.py
+    - src/pagehand/application/extract_index.py
+    - src/pagehand/application/extract.py
+    # secrecy / security
+    - src/pagehand/domain/redact.py
+    - src/pagehand/domain/config_guard.py
+    - src/pagehand/application/envelope.py
+    - src/pagehand/domain/safety.py
+    - src/pagehand/domain/signature.py
+    - src/pagehand/adapters/fs/artifacts.py
+    # M4-RESIDUAL-STEP1: the secure-file policy is a security/G-sec path; the OS
+    # adapters (POSIX pread/mode, Windows ctypes DACL) are platform branches and
+    # stay in rest scope, like ports/network.py (declarations-only precedent).
+    - src/pagehand/domain/secure_file.py
+    - src/pagehand/application/secure_file.py
+    # idempotency / atomicity / isolation
+    - src/pagehand/application/idempotency.py
+    - src/pagehand/application/dispatch.py
+    # explicit dispatch state (M2-FIX5/ADR 0041): claim -> execute -> commit.
+    # The whole act_* family is critical: act_result owns settle_failed_claim /
+    # unknown_after_dispatch, and act_helpers owns required/wait_condition.
+    - src/pagehand/application/action.py
+    - src/pagehand/application/act_batch.py
+    - src/pagehand/application/act_dispatch.py
+    - src/pagehand/application/act_exec.py
+    - src/pagehand/application/act_helpers.py
+    - src/pagehand/application/act_result.py
+    - src/pagehand/application/invoke_service.py
+    - src/pagehand/application/task_sweep.py
+    - src/pagehand/application/collect.py
+    - src/pagehand/domain/actions.py
+    - src/pagehand/domain/action_fields.py
+    - src/pagehand/application/cache.py
+    - src/pagehand/application/job_store.py
+    - src/pagehand/application/task_store.py
+    - src/pagehand/application/reconcile.py
+    # M3 profiles / keys / durable store (auth, FSM, parsers/serialization)
+    - src/pagehand/domain/profile.py
+    - src/pagehand/domain/keys.py
+    - src/pagehand/application/profiles.py
+    - src/pagehand/application/keys.py
+    - src/pagehand/adapters/crypto/aead.py
+    # M3-S4 handoff / egress / auth epoch / durable dispatch
+    - src/pagehand/application/handoff*.py
+    - src/pagehand/domain/handoff.py
+    - src/pagehand/domain/egress.py
+    - src/pagehand/domain/auth_epoch.py
+    - src/pagehand/domain/dispatch.py
+    - src/pagehand/application/egress.py
+    # M3-FIX1: state/bundle/secret surfaces and every crypto/sqlite owner
+    - src/pagehand/application/secrets.py
+    - src/pagehand/application/bundles.py
+    - src/pagehand/application/bundle_support.py
+    - src/pagehand/application/storage*.py
+    - src/pagehand/adapters/crypto/backends.py
+    - src/pagehand/adapters/sqlite/*.py
+    # M4 network records (ARCH-M4 §18): filter/parser bounds, paging math,
+    # body capture + jailed artifact I/O, snapshot service and the production
+    # in-memory recorder with its ring/tombstone lifecycle.
+    # M4-RESIDUAL-STEP3 (ADR 0068 / Guardian F-010): SSE is a capture/attribution
+    # path, not a passive view — the CDP producer, the bounded join and the one
+    # frame builder are critical, together with the capture/close transition
+    # owners (domain/stream.py promote_capture_state/close_state and the
+    # InMemoryStreamStore store transition). Export/routes/transport stay out of
+    # this slice; the ws bridge keeps its disclosed rest-scope residuals.
+    - src/pagehand/domain/network.py
+    - src/pagehand/domain/network_ingest.py
+    - src/pagehand/domain/network_filter.py
+    - src/pagehand/domain/network_page.py
+    - src/pagehand/domain/network_body.py
+    - src/pagehand/adapters/fs/network_bodies.py
+    - src/pagehand/adapters/memory/network.py
+    - src/pagehand/application/network.py
+    - src/pagehand/application/network_ingest.py
+    - src/pagehand/application/network_views.py
+    # M4-NET2B: the Playwright bridge is the one adapter edge that builds
+    # agent-visible records from untrusted browser callbacks and owns the body
+    # cap. ports/network.py is declarations only and is measured in rest scope;
+    # network_map/socket_bridge/recorder_tasks keep per-file residuals disclosed
+    # in reports/evidence.md (not hidden behind a 100% declaration claim).
+    - src/pagehand/adapters/playwright/recorder.py
+    - src/pagehand/adapters/playwright/cdp_events.py
+    - src/pagehand/adapters/playwright/sse_correlator.py
+    - src/pagehand/adapters/playwright/sse_join.py
+    - src/pagehand/adapters/playwright/sse_offers.py
+    - src/pagehand/adapters/playwright/sse_frames.py
+    - src/pagehand/adapters/playwright/sse_capture.py
+    # capture/close transition owners (ADR 0068): promote-on-evidence + terminal
+    # close semantics in the domain, the one store transition in memory/streams.
+    - src/pagehand/domain/stream.py
+    - src/pagehand/adapters/memory/streams.py
+    # M4-FINAL-STORAGE (T-893, A63): retention planning/owner and the inline
+    # body budget are deletion/idempotency surfaces and are measured at 100%
+    # line+branch. The durable NDJSON writer (adapters/fs/network_disk.py) is
+    # measured in rest scope; its residual uncovered lines are injected-OSError
+    # branches disclosed in reports/evidence.md, not hidden here.
+    - src/pagehand/domain/network_retention.py
+    - src/pagehand/application/network_retention.py
+    - src/pagehand/adapters/memory/network_storage.py
+    # M4-RESIDUAL-STEP4 (ADR 0069): the recording lifecycle is an FSM and the
+    # marker/NDJSON readers are parsers, so both stay at 100% line+branch. The
+    # OS glue (adapters/fs/recording_state.py: flock/msvcrt + injected OSError
+    # branches) is measured in rest scope like network_disk.py; the real
+    # killed-child oracle is T-961, not a coverage claim.
+    - src/pagehand/domain/recording.py
+    - src/pagehand/application/recording.py
+    # M5-DOWNLOADS (ADR 0072, T-1000…T-1056): a browser-initiated download is an
+    # untrusted-input boundary (attacker-chosen filename/URL/bytes), a lifecycle
+    # FSM (observed→…→deleted|expired), and an idempotent/atomic deletion +
+    # publish surface. These 17 owners are measured at 100% line+branch; the
+    # Playwright bridge and the MCP transport/routes stay in rest scope with
+    # disclosed residuals (like ports/network.py), because their OS/transport
+    # glue is not a policy owner.
+    - src/pagehand/domain/download.py
+    - src/pagehand/domain/download_name.py
+    - src/pagehand/domain/download_state.py
+    - src/pagehand/application/downloads.py
+    - src/pagehand/application/download_audit.py
+    - src/pagehand/application/download_views.py
+    - src/pagehand/application/download_mime.py
+    - src/pagehand/application/download_session.py
+    - src/pagehand/application/download_sinks.py
+    - src/pagehand/application/download_reads.py
+    - src/pagehand/application/download_ops.py
+    - src/pagehand/application/download_delete.py
+    - src/pagehand/application/download_wait.py
+    - src/pagehand/adapters/fs/downloads.py
+    - src/pagehand/adapters/fs/download_jail.py
+    - src/pagehand/adapters/fs/download_publish.py
+    - src/pagehand/adapters/fs/download_scan.py
+  rest_scope:
+    - src/pagehand/**
+    # rest_scope is computed by the checker as runtime_scope minus critical_scope;
+    # there is no second hand-maintained rest list (A25 SSOT).
+  # Empty on greenfield. Any entry here must carry an ADR with an integration
+  # test and a sunset before exclude-honesty-gate turns green.
+  exclude_coverage: []
+skipped_steps:
+  - step: e2e-ui
+    test: test_real_playwright_open_nav_read
+    trigger: PAGEHAND_BROWSER_SMOKE!=1
+    adr: 0037
+    sunset: M8
+  - step: e2e-ui
+    test: test_real_playwright_frames_shadow_and_cdp
+    trigger: PAGEHAND_BROWSER_SMOKE!=1
+    adr: 0037
+    sunset: M8
+  - step: e2e-ui
+    test: test_real_cross_origin_frame_is_contributed
+    trigger: PAGEHAND_BROWSER_SMOKE!=1
+    adr: 0037
+    sunset: M8
+  - step: e2e-ui
+    test: test_real_cdp_fallback_clicks_inside_closed_shadow_root
+    trigger: PAGEHAND_BROWSER_SMOKE!=1
+    adr: 0037
+    sunset: M8
+  - step: e2e-ui
+    test: test_real_attribute_only_mutation_changes_revision
+    trigger: PAGEHAND_BROWSER_SMOKE!=1
+    adr: 0037
+    sunset: M8
+  - step: e2e-ui
+    test: test_real_child_frame_mutation_changes_revision_and_rows
+    trigger: PAGEHAND_BROWSER_SMOKE!=1
+    adr: 0037
+    sunset: M8
+  - step: e2e-ui
+    test: test_real_child_frame_recaptcha_blocks_page_act
+    trigger: PAGEHAND_BROWSER_SMOKE!=1
+    adr: 0037
+    sunset: M8
+  - step: e2e-ui
+    test: test_real_ephemeral_localstorage_restores_on_reopen_and_goto
+    trigger: PAGEHAND_BROWSER_SMOKE!=1
+    adr: 0037
+    sunset: M8
+  # ADR 0067: real WS transmit/close needs a live browser + a stdlib WS server.
+  # The unit half (T-942…T-950) runs everywhere; this row covers only the wire run.
+  - step: e2e-ui
+    test: test_real_ws_transmit_and_close_reach_the_server
+    trigger: PAGEHAND_BROWSER_SMOKE!=1
+    adr: 0067
+    sunset: M8
+  # ADR 0068: real SSE capture needs a live Chromium CDP session + a loopback
+  # text/event-stream fixture. The unit half (T-951…T-974) runs everywhere.
+  - step: e2e-ui
+    test: test_real_sse_events_are_readable_and_close_on_stream_end
+    trigger: PAGEHAND_BROWSER_SMOKE!=1
+    adr: 0068
+    sunset: M8
+ports:
+  outbound:
+    - BrowserDriver
+    - PageExtractor
+    - Clock
+    - Sleeper
+    - IdGenerator
+    - ArtifactStore
+    - SchemaStore
+    - ProfileStore
+    - KeyBackend
+    - StateCapture
+    - StateVault
+    - Cipher
+    - ProfileHome
+    - StorageOps
+    - PassphraseSource
+    - PassphraseKdf
+    - SecretSource
+    - BundleStore
+    - HandoffConsole
+    - TokenSource
+    - Timer
+    - HostResolver
+    - DispatchStore
+    - NetworkRecorder
+    - BodyStore
+    - SecureFile
+    - StreamTransmitter
+    - RecordingSupervisor
+behavior_ssot:
+  mode: fail
+  min_body_stmts: 8
+  allowlist: []
+# A27 / ADR 0071 — N separate processes, randomized order, varied seed/hash/TZ.
+# The gate refuses runs<10, concurrency<1 and a zero-slack budget; every run gets
+# its own PAGEHAND_FLAKY_SEED, PYTHONHASHSEED, TZ and PAGEHAND_FLAKY_RUN_ID.
+# PAGEHAND_FLAKY_PROFILE selects `profiles.<name>` (pr | nightly); the pr profile
+# is the WHOLE tests/unit suite — measured ~70 s after M4-0, so a smaller subset
+# would only reduce the failure surface, not the wall clock (ADR 0071).
+flaky_detector:
+  default_profile: pr
+  runs: 10
+  concurrency: 4
+  order: random
+  tz_pool: [UTC, Europe/Berlin, Pacific/Kiritimati]
+  seed_source: random
+  max_run_utilization: 0.9
+  profiles:
+    pr:
+      suite: [tests/unit]
+      per_run_timeout_s: 180
+      total_budget_s: 720
+    nightly:
+      suite: [tests/unit, tests/integration, tests/contract, tests/security]
+      per_run_timeout_s: 600
+      total_budget_s: 2400
+architecture:
+  # M2 layout: layer-first Skin, capability ownership inside each layer.
+  core_scope: [src/pagehand/domain/**]
+  application_scope: [src/pagehand/application/**]
+  presentation_scope: [src/pagehand/interfaces/**]
+  testable_core_scope: [src/pagehand/domain/**, src/pagehand/application/**]
+  handler_max_logic_lines: 15
+  cyclomatic_max: 15
+  file_max_lines: 300
+  package_form: mirrored_slices
+  capabilities:
+    - read-model
+    - extraction
+    - task-runtime
+    - jobs-reconcile
+    - act-dispatch
+    - artifacts
+    - profiles
+    - keys
+    - durable-store
+    - state-tools
+    - bundles
+    - secret-handles
+    - handoff
+    - egress
+    - durable-dispatch
+  composition_root_scope:
+    - src/pagehand/composition.py
+    - src/pagehand/composition_services.py
+    - src/pagehand/composition_capture.py
+    - src/pagehand/composition_read.py
+    - src/pagehand/composition_network.py
+    - src/pagehand/composition_recording.py
+    - src/pagehand/composition_routes.py
+    - src/pagehand/app.py
+  port_mode: fail
+overrides:
+  # Gate IDs can be overridden to skip with an explicit reason.
+  # Example: coverage-critical-100: "pending: threshold not met"

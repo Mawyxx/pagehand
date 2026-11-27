@@ -1,0 +1,51 @@
+# M3 error ownership — producer or explicit slice mapping (no enum-only)
+#
+# Every new ErrorCode is either produced by an implemented symbol (then
+# err-variant-gate requires a test that calls that producer/return site) or
+# mapped to the slice that will produce it. An unmapped, unproduced enum
+# variant fails the gate.
+schema: m3-error-ownership/1
+owners:
+  ELEMENT_AMBIGUOUS: legacy:M2-declared
+  NAVIGATION_IN_PROGRESS: legacy:M2-declared
+  NAVIGATION_NOT_OBSERVED: legacy:M2-declared
+  NAVIGATION_TIMEOUT: legacy:M2-declared
+  SESSION_BUSY: legacy:M2-declared
+  SESSION_EXPIRED: legacy:M2-declared
+  SHADOW_ROOT_CLOSED: legacy:M2-declared
+  TARGET_MISMATCH: legacy:M2-declared
+  SESSION_PAUSED: src/pagehand/application/session.py
+  SESSION_LEASED: src/pagehand/application/leases.py
+  ORIGIN_NOT_ALLOWED: deferred:M4-origin-allowlist
+  PROFILE_CONFLICT: src/pagehand/application/profiles.py
+  PROFILE_ARCHIVED: src/pagehand/domain/profile.py
+  STATE_CORRUPT: S2
+  KEY_MISMATCH: src/pagehand/adapters/crypto/aead.py
+  KEY_BACKEND_UNAVAILABLE: src/pagehand/adapters/crypto/keys.py
+  KEYRING_UNAVAILABLE: src/pagehand/adapters/crypto/keys.py
+  STALE_CHECKPOINT: S2
+  CHECKPOINT_FAILED: S2
+  STORAGE_TOO_LARGE: S2
+  STATE_WRITE_FAILED: S2
+  HANDOFF_BUSY: src/pagehand/application/handoff.py
+  HANDOFF_TIMEOUT: src/pagehand/application/handoff_ops.py
+  HANDOFF_ABORTED: src/pagehand/application/handoff_ops.py
+  HANDOFF_CANCELLED: src/pagehand/application/handoff_ops.py
+  HANDOFF_TOKEN_INVALID: src/pagehand/application/handoff_support.py
+  HANDOFF_DENIED: src/pagehand/application/handoff.py
+  HANDOFF_FAILED: src/pagehand/application/handoff_support.py
+  HANDOFF_RESULT_EXPIRED: src/pagehand/application/handoff_support.py
+  SECRET_ORIGIN_MISMATCH: src/pagehand/application/secrets.py
+  SECRET_HANDLE_INVALID: src/pagehand/application/secrets.py
+  AUTH_STALE: src/pagehand/domain/auth_epoch.py
+  ARTIFACT_PERMISSION_UNVERIFIED: src/pagehand/domain/secure_file.py
+  AUTH_CONFLICT: src/pagehand/domain/auth_epoch.py
+  IDB_EXPORT_UNSUPPORTED: src/pagehand/application/storage_carriers.py
+  STATE_VERSION_UNSUPPORTED: S2
+  DB_SCHEMA_UNSUPPORTED: src/pagehand/adapters/sqlite/migrate.py
+  # M5 downloads: the D1 jail produces PATH_INVALID/SAVE_FAILED/TOO_LARGE; the
+  # bridge (D2) and application (D3) own the remaining lifecycle classes.
+  DOWNLOAD_BLOCKED: deferred:M5-D2-bridge
+  DOWNLOAD_FAILED: deferred:M5-D2-bridge
+  DOWNLOAD_LIMIT: deferred:M5-D3-application
+  DOWNLOAD_NOT_FOUND: deferred:M5-D3-application

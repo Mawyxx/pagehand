@@ -1,0 +1,70 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check src tests scripts
+      - run: ruff format --check src tests scripts
+      - run: mypy src scripts
+      - run: python -m pytest -q
+      # Same command as the local gate (A22: CI ≡ local), not a weaker alias.
+      - run: python -m scripts.prime_check --strict
+
+  # A27/ADR 0071: the PR instrument is the WHOLE tests/unit suite, 10 separate
+  # processes, bounded by an honest budget; the nightly workflow owns the full profile.
+  flaky:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      PAGEHAND_FLAKY_PROFILE: pr
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m scripts.prime_check --only flaky-detector
+
+  # The POSIX mode branch and the native DACL branch cannot both be exercised on one
+  # OS: Windows CI owns the real GetNamedSecurityInfoW/SetNamedSecurityInfoW assertion
+  # while the POSIX branch is asserted on ubuntu. Least permissions, no secret values.
+  windows-secure-file:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev]"
+      - name: secure-file suite (real DACL + disk/aces branches + policy + fake facade)
+        run: >-
+          python -m pytest -q
+          tests/unit/test_secure_file_policy.py
+          tests/unit/test_secure_file_posix.py
+          tests/unit/test_secure_file_windows_fake.py
+          tests/unit/test_secure_file_disk.py
+          tests/unit/test_secure_file_profile_home.py
+          tests/unit/test_m4_net_export.py
+          tests/unit/test_m3_fix1_coverage.py
+          tests/unit/test_ffi_safety.py
+          tests/security/test_secure_file_real.py
+      - run: python -m scripts.prime_check --only path-escape-gate
+      - run: python -m scripts.prime_check --only ffi-safety-gate

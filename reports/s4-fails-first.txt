@@ -1,0 +1,52 @@
+M2-S4 fails-first record
+========================
+
+Date: 2026-11-07
+Environment: Python 3.12, pytest, FakeClock/FakePage, no sleeps.
+
+The S4 behavior owners were written before the locked test bodies were
+finalized (PHASE 2 deviation, recorded here for honesty). The first run of the
+new integration suites produced these failures for the RIGHT reason — the
+behavior was missing or wrong, not an import/syntax error:
+
+1. test_t368_resume_after_crash_skips_completed_items
+   First run: AssertionError: 25 == 30 (resume returned done=25).
+   Cause: the first crash left the dispatch claim in flight and resume had no
+   janitor step; the task cursor was correct but the next item could not be
+   claimed. Fix: advance the FakeClock past `dispatch_ttl_ms`, expire the stale
+   claim, then dispatch. Oracle now asserts a unique click per item and
+   `dispatch.pending() == 0`.
+
+2. test_t369_replay_returns_stored_status_without_second_post
+   First run: the replay re-attempted item 5 (click count 0 vs 1).
+   Cause: a post-dispatch failure was treated like a retryable failure.
+   Fix: `PRE_DISPATCH` errors release the claim; post-dispatch errors commit
+   `unknown`; `retry_failed` reuses the committed status and does not POST.
+
+3. test_t370_retry_failed_only
+   First run: retry returned done=5 (nothing re-dispatched).
+   Cause: the test used a post-dispatch timeout, which is unknown and must not
+   be retried. Redesign: T-370 uses a pre-dispatch `ELEMENT_NOT_ACTIONABLE`
+   failure (safe to retry); T-369 keeps the post-dispatch case. Recorded in
+   docs/adr/0031-m2-task-dispatch-artifacts.md.
+
+4. test_t374_notes_survive_compaction_without_payloads
+   First run: TypeError: 'Task' object is not subscriptable.
+   Cause: `page_task note` returned the entity rather than its summary.
+   Fix: return `task.summary()` and keep item payloads out of the ledger.
+
+5. test_t508_concurrent_resume_has_one_writer
+   First run: both resume calls succeeded (assert 1 == 2).
+   Cause: a resume with a continuation plan did not set the ledger item count,
+   so `_has_work` was false and no writer was held.
+   Fix: resume adopts the plan size before claiming; the second call raises
+   TASK_BUSY while the first holds a click gate.
+
+T-367, T-509, T-511 passed on the first new run because the frozen entity and
+sweep owner were implemented in the same change set. The M0 baseline could not
+satisfy them: it had no cursor/ledger, no empty-set completion path and no
+terminal re-entry guard. This is recorded as a process deviation, not a
+weakened lock; the tests were not edited to match a broken implementation.
+
+Final: 337 passed, 4 skipped (real_browser marker). `prime_check` FULL: exit 0,
+94 pass / 0 fail / 45 skip / 139 registered.
