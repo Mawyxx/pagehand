@@ -18,7 +18,7 @@
 
 ## Verification
 
-Local `prime_check --strict` exits 0 with 106 passed, 0 failed, 33 skipped, and 139 registered. The full suite has 2,146 passing tests and 15 skipped. Critical coverage is 126 of 126 files at 100% line and branch. GitHub Actions has run: the Windows DACL and flaky jobs pass; the main check job is being re-run after line-ending and CI dependency fixes.
+Local `prime_check --strict` exits 0 with 106 passed, 0 failed, 33 skipped, and 139 registered. The full suite has 2,146 passing tests and 15 skipped. Critical coverage is 126 of 126 files at 100% line and branch. GitHub Actions passes on `main`: `check`, `windows-secure-file`, and `flaky` are green in run 45932125226.
 
 ## Safety
 

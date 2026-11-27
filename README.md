@@ -2,11 +2,13 @@
 
 Русская версия: [README.ru.md](README.ru.md)
 
+[![CI](https://github.com/Mawyxx/pagehand/actions/workflows/ci.yml/badge.svg)](https://github.com/Mawyxx/pagehand/actions/workflows/ci.yml)
+
 PageHand is a local browser runtime for AI agents. It starts Chromium, exposes it over the Model Context Protocol, and gives the agent a text-first page model with stable element ids, real network control, durable profiles, and a download jail.
 
 The server is deterministic Python and Playwright. It does not call an LLM and it does not send page data to a cloud service. The agent is the MCP client. PageHand is the browser it drives.
 
-Status on 27 November 2026: the M4 network surface and M5 downloads are closed. 24 tools are implemented. The local strict gate exits 0 with 106 passed, 0 failed, 33 skipped, and 139 registered. The full suite has 2,146 passing tests and 15 skipped. Critical coverage is 126 of 126 files at 100% line and branch. GitHub Actions is running the first public checks: `windows-secure-file` and `flaky` pass, while the main `check` job is being re-run after CI dependency and line-ending fixes. Do not treat CI as green until the final run is recorded.
+Status on 27 November 2026: the M4 network surface and M5 downloads are closed. 24 tools are implemented. The local strict gate exits 0 with 106 passed, 0 failed, 33 skipped, and 139 registered. The full suite has 2,146 passing tests and 15 skipped. Critical coverage is 126 of 126 files at 100% line and branch. GitHub Actions passes on `main`: `check`, `windows-secure-file`, and `flaky` are green in [run 45932125226](https://github.com/Mawyxx/pagehand/actions/runs/45932125226).
 
 ## Why PageHand exists
 

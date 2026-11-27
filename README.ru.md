@@ -2,11 +2,13 @@
 
 English: [README.md](README.md)
 
+[![CI](https://github.com/Mawyxx/pagehand/actions/workflows/ci.yml/badge.svg)](https://github.com/Mawyxx/pagehand/actions/workflows/ci.yml)
+
 PageHand это локальный браузерный runtime для AI-агентов. Он запускает Chromium, отдаёт его по Model Context Protocol и даёт агенту текстовую модель страницы со стабильными id элементов, управление сетью, сохраняемые профили и карантин для скачанных файлов.
 
 Сервер написан на Python и Playwright, не вызывает LLM и не отправляет данные страницы в облако. Агент это MCP-клиент. PageHand это браузер, которым он управляет.
 
-Статус на 27 ноября 2026: сетевой слой M4 и downloads M5 закрыты. Реализовано 24 инструмента. Локальный strict-гейт выходит с кодом 0: 106 passed, 0 failed, 33 skipped, 139 registered. В полном наборе 2 146 проходящих тестов и 15 пропущенных. Critical coverage: 126 из 126 файлов, 100% строк и ветвей. GitHub Actions запускает первые публичные проверки: `windows-secure-file` и `flaky` проходят, основной `check` перезапускается после исправлений CI-зависимостей и переводов строк. Считать CI зелёным до финального записанного прогона нельзя.
+Статус на 27 ноября 2026: сетевой слой M4 и downloads M5 закрыты. Реализовано 24 инструмента. Локальный strict-гейт выходит с кодом 0: 106 passed, 0 failed, 33 skipped, 139 registered. В полном наборе 2 146 проходящих тестов и 15 пропущенных. Critical coverage: 126 из 126 файлов, 100% строк и ветвей. GitHub Actions проходит на `main`: `check`, `windows-secure-file` и `flaky` зелёные в [run 45932125226](https://github.com/Mawyxx/pagehand/actions/runs/45932125226).
 
 ## Зачем нужен PageHand
 
