@@ -31,7 +31,7 @@ from pagehand.domain.errors import ErrorCode
 from tests.fakes.keys import FakeKeyBackend
 from tests.fixtures.ws_server import WsFixtureServer
 
-_T = TypeVar("_T")
+T = TypeVar("T")
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("PAGEHAND_BROWSER_SMOKE") != "1",
@@ -39,9 +39,9 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-async def _eventually(
-    probe: Callable[[], Awaitable[_T]], predicate: Callable[[_T], bool], *, timeout: float = 15.0
-) -> _T:
+async def _eventually(  # noqa: UP047 - mypy 1.x cannot infer a PEP 695 generic here
+    probe: Callable[[], Awaitable[T]], predicate: Callable[[T], bool], *, timeout: float = 15.0
+) -> T:
     """Bounded wait: the wire is asynchronous, a hang is a failure (A12a)."""
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
