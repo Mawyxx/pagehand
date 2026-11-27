@@ -19,3 +19,6 @@ ph-full.txt
 Thumbs.db
 node_modules/
 reports/cov_tmp/
+
+.venv-ci/
+reports/.coverage-*.json
