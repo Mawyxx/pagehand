@@ -2941,16 +2941,6 @@ def check_coverage_critical() -> Result:
     if measured.status != "PASS":
         return fail(f"coverage measurement failed: {measured.detail}")
     include = _scope_patterns("critical_scope")
-    result = run(
-        [
-            "coverage",
-            "report",
-            "--fail-under=100",
-            f"--include={include}",
-        ]
-    )
-    if result.status != "PASS":
-        return result
     target = REPORTS / ".coverage-critical.json"
     generated = run(["coverage", "json", "--quiet", "-o", str(target), f"--include={include}"])
     if generated.status != "PASS":
@@ -2969,18 +2959,27 @@ def check_coverage_critical() -> Result:
         return fail(f"critical files absent from the coverage report: {missing}")
     critical = _critical_files()
     stubs: list[str] = []
+    low: list[str] = []
     for name, entry in files.items():
         relative = _relative_coverage_path(str(name))
         if relative not in critical:
             continue
         summary = entry.get("summary") if isinstance(entry, dict) else None
-        statements = summary.get("num_statements") if isinstance(summary, dict) else None
+        if not isinstance(summary, dict):
+            low.append(f"{relative} (no summary)")
+            continue
+        statements = summary.get("num_statements")
+        percent = summary.get("percent_covered")
         if isinstance(statements, bool) or not isinstance(statements, int) or statements <= 0:
             stubs.append(relative)
+        elif isinstance(percent, int | float) and float(percent) < 100.0:
+            low.append(f"{relative} {float(percent):.2f}%")
     if stubs:
         return fail(
             f"critical files with num_statements==0 cannot prove 100% (empty stub): {sorted(stubs)}"
         )
+    if low:
+        return fail(f"critical files below 100%: {sorted(low)[:12]}")
     return ok(f"critical files={len(reported)} floor={floor} at 100%")
 
 
