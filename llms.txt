@@ -1,0 +1,25 @@
+# PageHand
+
+> PageHand is a local browser runtime for AI agents. It starts Chromium, exposes it over MCP, and gives the agent a text-first page model, stable element ids, real network control, durable profiles, and a download jail.
+
+## Start
+
+- [README](README.md): positioning, quick start, tool surface, security, verification.
+- [Agent guide](docs/AGENT-GUIDE.md): first calls, read/act loop, downloads, network, errors.
+- [PageHand skill](skills/pagehand/SKILL.md): a compact skill for an agent that drives the browser.
+- [Tool contracts](docs/TOOLSETS.md): profiles, aliases, counts.
+- [Downloads](docs/API-DOWNLOADS.md): `page_capture` actions and `page_wait_for(download)`.
+- [Network](docs/NETWORK.md): records, routes, WS/SSE, transport.
+- [OpenAPI](openapi/mcp-tools.yaml): machine-readable MCP tool contract.
+
+## Current surface
+
+24 tools: core 16, state 19, network 23, capture 24 of 26 target. `full` is 24 of 30 and stays UNMET. Downloads are implemented; trace, screenshots, PDF, permissions, dialogs, source, scenario, schema, eval, corporate SSO, multi-tab recovery, and native console are out of scope.
+
+## Verification
+
+Local `prime_check --strict` exits 0 with 106 passed, 0 failed, 33 skipped, and 139 registered. The full suite has 2,146 passing tests and 15 skipped. Critical coverage is 126 of 126 files at 100% line and branch. GitHub Actions has run: the Windows DACL and flaky jobs pass; the main check job is being re-run after line-ending and CI dependency fixes.
+
+## Safety
+
+PageHand is local. It does not call an LLM, send page data to a cloud, open downloaded files, execute them, or upload them. Downloaded files live in a verified private jail. Session ids and profile paths are scoped. Logs and evidence keep ids, states, and sizes, not page values.

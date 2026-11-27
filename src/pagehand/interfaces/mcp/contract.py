@@ -73,13 +73,16 @@ def tool_group(name: str) -> str:
 
 
 TOOLS = {
-    "page_session": ('open/close/list sessions. Example: {"action":"open","profile_id":"default"}'),
+    "page_session": (
+        "open/close/list/checkpoint/recover/resume/touch/pin/pause/reload_state; "
+        'Example: {"action":"open","profile_id":"default"}'
+    ),
     "page_nav": (
         "goto/back/forward/reload. "
         'Example: {"action":"goto","session_id":"s_1","url":"https://example.com"}'
     ),
     "page_read": (
-        "observe/snapshot/text/find/outline/ax/events. "
+        "observe/snapshot/text/outline/ax/find/form/catalog/diff/watch/events/unwatch. "
         'Example: {"mode":"observe","session_id":"s_1","max_elements":50}'
     ),
     "page_act": (
@@ -97,10 +100,10 @@ TOOLS = {
         'Example: {"session_id":"s_1","element_id":"el_signin","observe":"auto"}'
     ),
     "page_wait_for": (
-        "server-side wait; network_idle reads the recorder, response waits for the next "
-        "matching response after since_seq (default: now). "
-        'Example: {"session_id":"s_1","condition":"response","url":"*/api/items",'
-        '"method":"POST","status":"2xx","timeout_ms":5000}'
+        "server-side wait: selector/text/url/network_idle/response/mutation/ready/ms/download. "
+        "response waits for the next matching response after since_seq (default: now); "
+        "download accepts download_id/download_state/since_seq. "
+        'Example: {"session_id":"s_1","condition":"download","timeout_ms":10000}'
     ),
     "page_extract": (
         "schema-driven typed extraction; action=run|save|get|list|delete. "
@@ -127,10 +130,13 @@ TOOLS = {
         "async job registry; every action is session-scoped. "
         'Example: {"action":"start","kind":"noop","session_id":"s_1","params":{}}'
     ),
-    "page_reconcile": ('dispatch outcome. Example: {"dispatch_id":"d_1"}'),
-    "page_tabs": ('tab registry. Example: {"action":"list","session_id":"s_1"}'),
+    "page_reconcile": (
+        'outcome of an ACTION_OUTCOME_UNKNOWN dispatch; Example: {"dispatch_id":"d_1"}'
+    ),
+    "page_tabs": ('list/open/switch/close/recover. Example: {"action":"list","session_id":"s_1"}'),
     "page_handoff": (
-        'human handoff. Example: {"action":"request","session_id":"s_1","reason":"login"}'
+        "human handoff: request/attach/status/cancel/events. "
+        'Example: {"action":"request","session_id":"s_1","reason":"login"}'
     ),
     "page_profile": (
         "profile lifecycle: ensure/get/list/archive/delete/clone/export/import/rotate_key/rotate_auth. "
@@ -147,8 +153,8 @@ TOOLS = {
     ),
     **NETWORK_TOOL_DOCS,
     **CAPTURE_TOOL_DOCS,
-    "page_meta": ('health/history. Example: {"mode":"health"}'),
-    "page_capabilities": ("enabled tools and help. Example: {}"),
+    "page_meta": ('console/errors/history/timeline/metrics/health. Example: {"mode":"health"}'),
+    "page_capabilities": ("start here: enabled tools, profiles, groups and help. Example: {}"),
 }
 
 

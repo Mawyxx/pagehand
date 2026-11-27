@@ -8,6 +8,7 @@ before the gate run.
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 
 import pytest
@@ -106,3 +107,14 @@ def test_arch_table_missing_an_ac_fails(tmp_path: Path, monkeypatch: pytest.Monk
     problems = pc._m5_dl_intent_problems()  # noqa: SLF001
     assert "ARCH-DOWNLOADS AC set mismatch: found 1 ACs" in problems
     assert any("AC-DL-12" in problem for problem in problems)
+
+
+def test_latest_review_uses_the_filename_date_on_a_fresh_checkout(tmp_path: Path) -> None:
+    old = tmp_path / "2026-11-08-old.md"
+    new = tmp_path / "2026-11-26-new.md"
+    old.write_text("old", encoding="utf-8")
+    new.write_text("new", encoding="utf-8")
+    stamp = 1_700_000_000
+    os.utime(old, (stamp, stamp))
+    os.utime(new, (stamp, stamp))
+    assert pc._latest(tmp_path) == new  # noqa: SLF001

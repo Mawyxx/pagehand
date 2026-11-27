@@ -1,10 +1,12 @@
 # PageHand
 
+Русская версия: [README.ru.md](README.ru.md)
+
 PageHand is a local browser runtime for AI agents. It starts Chromium, exposes it over the Model Context Protocol, and gives the agent a text-first page model with stable element ids, real network control, durable profiles, and a download jail.
 
 The server is deterministic Python and Playwright. It does not call an LLM and it does not send page data to a cloud service. The agent is the MCP client. PageHand is the browser it drives.
 
-Status on 27 November 2026: the M4 network surface and M5 downloads are closed. 24 tools are implemented. The local strict gate exits 0 with 106 passed, 0 failed, 33 skipped, and 139 registered. The full suite has 2,145 passing tests and 15 skipped. Critical coverage is 126 of 126 files at 100% line and branch. GitHub Actions has not run in this workspace yet, so CI is still unverified.
+Status on 27 November 2026: the M4 network surface and M5 downloads are closed. 24 tools are implemented. The local strict gate exits 0 with 106 passed, 0 failed, 33 skipped, and 139 registered. The full suite has 2,146 passing tests and 15 skipped. Critical coverage is 126 of 126 files at 100% line and branch. GitHub Actions is running the first public checks: `windows-secure-file` and `flaky` pass, while the main `check` job is being re-run after CI dependency and line-ending fixes. Do not treat CI as green until the final run is recorded.
 
 ## Why PageHand exists
 
@@ -74,6 +76,8 @@ A minimal MCP client entry:
 `PAGEHAND_TOOLSET` selects the exposed profile. `core` is the default. `state` adds profiles and storage. `network` adds HTTP, routes, streams, and transport. `capture` adds downloads. `full` exposes every implemented tool, currently 24.
 
 Run `pagehand-health` for a one-shot health probe.
+
+For an agent, start with `docs/AGENT-GUIDE.md` and `skills/pagehand/SKILL.md`. `llms.txt` is the short index for a model that needs the project map without reading every document.
 
 ## Tool surface
 
@@ -209,6 +213,9 @@ Start with `docs/README.md`. The pages most people need:
 - `docs/TOOLSETS.md` for profiles and aliases.
 - `docs/RUNBOOK-M4.md` and `docs/RUNBOOK-M5.md` for health, rollback, and incident steps.
 - `docs/ROADMAP-M4-DOWNLOADS.md` for the current status and the remaining operational work.
+- `docs/AGENT-GUIDE.md` for the agent loop, downloads, network, and error codes.
+- `skills/pagehand/SKILL.md` for a compact agent skill.
+- `llms.txt` for a short machine-readable project index.
 - `docs/adr/` for decisions, including ADR 0072 for downloads.
 
 ## Limitations and next work

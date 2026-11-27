@@ -4532,7 +4532,9 @@ def _latest(directory: Path) -> Path | None:
     files = list(directory.glob("*.md")) if directory.is_dir() else []
     if not files:
         return None
-    return max(files, key=lambda path: path.stat().st_mtime)
+    # The filename carries the task date. mtime is identical on a fresh CI
+    # checkout, so name-first ordering is the deterministic tie-breaker.
+    return max(files, key=lambda path: (path.name, path.stat().st_mtime))
 
 
 def _sections(text: str) -> dict[str, str]:

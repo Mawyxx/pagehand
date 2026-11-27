@@ -13,9 +13,9 @@ CAPTURE_TOOLS = frozenset({"page_capture"})
 CAPTURE_TOOL_DOCS: dict[str, str] = {
     "page_capture": (
         "browser downloads in a quarantine jail: downloads/download_save/"
-        "download_delete/download_policy; no URL fetch, no open/execute/upload. "
-        'Example: {"action":"downloads","session_id":"s_1","state":["completed"],'
-        '"limit":20}'
+        "download_delete/download_policy. Use page_wait_for(condition='download') "
+        "before save. Any extension is stored inert; no URL fetch, no open/execute/upload. "
+        'Example: {"action":"download_save","session_id":"s_1","download_id":"dl_1"}'
     ),
 }
 

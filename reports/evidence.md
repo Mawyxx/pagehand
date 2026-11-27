@@ -12,7 +12,7 @@ exit: 0
 mode: FULL
 counter: 106 pass / 33 skipped / 139 registered
 strict: exit 0
-tests: 2145 passed / 15 skipped / 2160 collected
+tests: 2146 passed / 15 skipped / 2161 collected
 flaky: profile=pr ok=true runs=10 distinct_pairs=10 elapsed=see reports/flaky.json timeouts=0 ·
   profile=nightly ok=true runs=10 distinct_pairs=10 elapsed=see reports/flaky-nightly.json timeouts=0
 real_browser_smoke: M4-RESIDUAL-STEP2 + M4-RESIDUAL-STEP3 (+Step 3/4 fixes) ran

@@ -1,10 +1,12 @@
 # PageHand
 
+English: [README.md](README.md)
+
 PageHand это локальный браузерный runtime для AI-агентов. Он запускает Chromium, отдаёт его по Model Context Protocol и даёт агенту текстовую модель страницы со стабильными id элементов, управление сетью, сохраняемые профили и карантин для скачанных файлов.
 
 Сервер написан на Python и Playwright, не вызывает LLM и не отправляет данные страницы в облако. Агент это MCP-клиент. PageHand это браузер, которым он управляет.
 
-Статус на 27 ноября 2026: сетевой слой M4 и downloads M5 закрыты. Реализовано 24 инструмента. Локальный strict-гейт выходит с кодом 0: 106 passed, 0 failed, 33 skipped, 139 registered. В полном наборе 2 145 проходящих тестов и 15 пропущенных. Critical coverage: 126 из 126 файлов, 100% строк и ветвей. Первый прогон GitHub Actions выявил два дефекта в CI, они исправляются; до повторного зелёного прогона CI остаётся неподтверждённым.
+Статус на 27 ноября 2026: сетевой слой M4 и downloads M5 закрыты. Реализовано 24 инструмента. Локальный strict-гейт выходит с кодом 0: 106 passed, 0 failed, 33 skipped, 139 registered. В полном наборе 2 146 проходящих тестов и 15 пропущенных. Critical coverage: 126 из 126 файлов, 100% строк и ветвей. GitHub Actions запускает первые публичные проверки: `windows-secure-file` и `flaky` проходят, основной `check` перезапускается после исправлений CI-зависимостей и переводов строк. Считать CI зелёным до финального записанного прогона нельзя.
 
 ## Зачем нужен PageHand
 
@@ -74,6 +76,8 @@ pagehand-mcp
 `PAGEHAND_TOOLSET` выбирает профиль. `core` включён по умолчанию. `state` добавляет профили и storage. `network` добавляет HTTP, routes, streams и transport. `capture` добавляет downloads. `full` показывает все реализованные инструменты, сейчас 24.
 
 Для разовой проверки здоровья есть `pagehand-health`.
+
+Агенту стоит начать с `docs/AGENT-GUIDE.md` и `skills/pagehand/SKILL.md`. `llms.txt` это короткий индекс для модели, которой нужна карта проекта без чтения всех документов.
 
 ## Инструменты
 
@@ -209,6 +213,9 @@ PAGEHAND_FLAKY_PROFILE=nightly python -m scripts.prime_check --only flaky-detect
 - `docs/TOOLSETS.md` для профилей и алиасов.
 - `docs/RUNBOOK-M4.md` и `docs/RUNBOOK-M5.md` для health, rollback и incident steps.
 - `docs/ROADMAP-M4-DOWNLOADS.md` для текущего статуса и оставшейся операционной работы.
+- `docs/AGENT-GUIDE.md` для цикла агента, downloads, network и кодов ошибок.
+- `skills/pagehand/SKILL.md` для компактного skill агента.
+- `llms.txt` для короткого индекса проекта.
 - `docs/adr/` для решений, включая ADR 0072 про downloads.
 
 ## Ограничения и следующие шаги
