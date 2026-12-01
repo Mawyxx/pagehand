@@ -4,6 +4,8 @@
 
 [![CI](https://github.com/Mawyxx/pagehand/actions/workflows/ci.yml/badge.svg)](https://github.com/Mawyxx/pagehand/actions/workflows/ci.yml)
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/mawyxx-pagehand-j69kh3?v=72de9ba1d4c85a5f9c5a210e17c39044)](https://m8ven.ai/mcp/mawyxx-pagehand-j69kh3?s=readme)
+
 PageHand is a local browser runtime for AI agents. It starts Chromium, exposes it over the Model Context Protocol, and gives the agent a text-first page model with stable element ids, real network control, durable profiles, and a download jail.
 
 The server is deterministic Python and Playwright. It does not call an LLM and it does not send page data to a cloud service. The agent is the MCP client. PageHand is the browser it drives.
